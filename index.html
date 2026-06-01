@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#13110E">
+<title>FORGE — 100% Efficiency</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root{
+    --bg:#13110E;--bg-2:#1B1813;--panel:#211D17;--panel-2:#272219;--line:#352F25;
+    --ink:#F3ECDD;--ink-dim:#A89C84;--ink-faint:#6F6552;
+    --ember:#E8743B;--ember-soft:#F0945F;--gold:#D9A441;--green:#7FB069;--red:#C2503A;--cyan:#7FD8E8;
+    --radius:16px;--shadow:0 18px 40px -18px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",sans-serif;font-size:16px;line-height:1.4;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(900px 500px at 80% -10%, rgba(232,116,59,.10), transparent 60%),radial-gradient(700px 600px at -10% 100%, rgba(217,164,65,.06), transparent 55%)}
+  body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+  .mono{font-family:"Spline Sans Mono",monospace;font-feature-settings:"tnum"}
+  .app{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 18px 120px}
+
+  header{padding:26px 2px 14px;display:flex;align-items:flex-end;justify-content:space-between}
+  .brand{display:flex;flex-direction:column;gap:2px}
+  .brand .mark{font-weight:800;font-size:24px;letter-spacing:.22em;display:flex;align-items:center;gap:10px}
+  .brand .mark::before{content:"";width:11px;height:11px;background:var(--ember);border-radius:2px;transform:rotate(45deg);box-shadow:0 0 16px var(--ember)}
+  .brand .sub{font-size:11px;letter-spacing:.32em;color:var(--ink-faint);text-transform:uppercase}
+  .hdr-right{display:flex;align-items:center;gap:14px}
+  .today-date{font-family:"Spline Sans Mono",monospace;font-size:12px;color:var(--ink-dim);text-align:right;line-height:1.5}
+  .gear{background:var(--panel);border:1px solid var(--line);color:var(--ink-dim);width:38px;height:38px;border-radius:11px;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:.15s;flex:0 0 auto}
+  .gear:hover{color:var(--ink);border-color:var(--ink-faint)}
+
+  .view{display:none;animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+  .view.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .hero{background:linear-gradient(180deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-radius:24px;padding:26px 22px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .hero .glow{position:absolute;top:-40%;right:-20%;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(232,116,59,.16),transparent 70%);pointer-events:none}
+  .ring-wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  .ring{position:relative;width:168px;height:168px;flex:0 0 auto}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .pct b{font-family:"Spline Sans Mono",monospace;font-size:44px;font-weight:700;line-height:1;letter-spacing:-.02em}
+  .ring .pct span{font-size:10px;letter-spacing:.28em;color:var(--ink-faint);text-transform:uppercase;margin-top:6px}
+  .hero-meta{flex:1;min-width:180px;display:flex;flex-direction:column;gap:14px}
+  .streak{display:flex;align-items:baseline;gap:10px}
+  .streak .n{font-family:"Spline Sans Mono",monospace;font-size:40px;font-weight:700;line-height:.9}
+  .streak .lbl{font-size:12px;color:var(--ink-dim)}
+  .streak .flame{font-size:26px}
+  .ledger-line{display:flex;justify-content:space-between;font-family:"Spline Sans Mono",monospace;font-size:13px;color:var(--ink-dim);border-top:1px dashed var(--line);padding-top:10px}
+  .ledger-line b{color:var(--ink)}
+  .perfect-badge{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(217,164,65,.35);background:rgba(217,164,65,.08);padding:5px 11px;border-radius:999px;width:fit-content}
+
+  .section{margin-top:26px}
+  .section-head{display:flex;align-items:center;gap:12px;margin:0 4px 12px}
+  .section-head h3{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-dim);font-weight:600}
+  .section-head .rule{flex:1;height:1px;background:var(--line)}
+  .section-head .frac{font-family:"Spline Sans Mono",monospace;font-size:12px;color:var(--ink-faint)}
+
+  .task{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:9px;cursor:pointer;transition:border-color .18s,transform .12s,background .18s;position:relative}
+  .task:active{transform:scale(.992)}
+  .task:hover{border-color:#433A2C}
+  .task .box{width:26px;height:26px;border-radius:8px;border:2px solid var(--ink-faint);flex:0 0 auto;display:flex;align-items:center;justify-content:center;transition:all .2s}
+  .task .box svg{width:15px;height:15px;stroke:var(--bg);stroke-width:3.4;fill:none;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .25s .03s}
+  .task .name{flex:1;font-size:15.5px;font-weight:500;transition:color .2s}
+  .task .tags{display:flex;gap:6px;align-items:center}
+  .tag{font-family:"Spline Sans Mono",monospace;font-size:10px;padding:2px 7px;border-radius:6px;letter-spacing:.04em}
+  .tag.req{color:var(--ember-soft);background:rgba(232,116,59,.12)}
+  .tag.bonus{color:var(--ink-faint);background:var(--panel-2)}
+  .tag.avoid{color:var(--gold);background:rgba(217,164,65,.1)}
+  .tag.w{color:var(--ink-dim);background:var(--panel-2)}
+  .task.done{background:linear-gradient(90deg,rgba(127,176,105,.10),var(--panel));border-color:rgba(127,176,105,.4)}
+  .task.done .box{background:var(--green);border-color:var(--green)}
+  .task.done .box svg{stroke-dashoffset:0}
+  .task.done .name{color:var(--ink-dim);text-decoration:line-through;text-decoration-color:var(--ink-faint)}
+  .task.avoid-type.done .box{background:var(--gold);border-color:var(--gold)}
+  .task.avoid-type.done{background:linear-gradient(90deg,rgba(217,164,65,.10),var(--panel));border-color:rgba(217,164,65,.4)}
+  .empty{color:var(--ink-faint);text-align:center;padding:40px 20px;border:1px dashed var(--line);border-radius:var(--radius);font-size:14px}
+
+  /* daily quote */
+  .quote-card{background:linear-gradient(180deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-radius:18px;padding:18px 20px 16px;margin-top:18px;position:relative;overflow:hidden}
+  .quote-card .qmark{position:absolute;top:-6px;left:12px;font-size:70px;color:var(--line);font-family:Georgia,serif;line-height:1;pointer-events:none;user-select:none}
+  .quote-card .qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;position:relative;z-index:1}
+  .quote-card .qlabel{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-faint)}
+  .quote-card .qtext{font-size:16.5px;line-height:1.5;font-weight:500;position:relative;z-index:1}
+  .quote-card .qby{margin-top:10px;font-size:13px;color:var(--ink-dim);position:relative;z-index:1}
+  .who-link{color:var(--ember-soft);font-weight:600;cursor:help;border-bottom:1px dotted var(--ember);padding-bottom:1px}
+  .qfav{background:none;border:1px solid var(--line);color:var(--ink-faint);width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:16px;transition:.15s;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .qfav:hover{color:var(--gold);border-color:var(--gold)}
+  .qfav.on{color:var(--gold);border-color:rgba(217,164,65,.5);background:rgba(217,164,65,.1)}
+  #bioTip{position:fixed;z-index:80;max-width:290px;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.55;color:var(--ink-dim);box-shadow:var(--shadow);opacity:0;transform:translateY(6px);transition:.15s;pointer-events:none}
+  #bioTip.show{opacity:1;transform:none}
+  #bioTip b{color:var(--ink);display:block;margin-bottom:5px;font-size:13px}
+
+  /* personal */
+  .note-input{display:flex;gap:8px;margin-bottom:14px;align-items:stretch}
+  .note-input textarea{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);font-family:inherit;font-size:14.5px;resize:vertical;min-height:48px;line-height:1.45}
+  .note-input textarea:focus{outline:none;border-color:var(--ember)}
+  .pnote{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 16px;margin-bottom:9px}
+  .pnote .ntime{font-family:"Spline Sans Mono",monospace;font-size:11px;color:var(--ink-faint);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+  .pnote .ntext{font-size:15px;line-height:1.5;white-space:pre-wrap}
+  .sq{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-bottom:9px}
+  .sq .sqt{font-size:15px;line-height:1.5}
+  .sq .sqb{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:12.5px;color:var(--ink-dim)}
+
+  /* character */
+  .char-stage{position:relative;width:100%;height:60vh;min-height:420px;max-height:560px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 50% 10%, #20191180, transparent 60%),linear-gradient(180deg,#161310,#0f0d0a);box-shadow:var(--shadow)}
+  #charCanvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  #charCanvas:active{cursor:grabbing}
+  .char-hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:11px;color:var(--ink-faint);letter-spacing:.1em;pointer-events:none}
+  .char-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--ink-dim);font-size:14px}
+  .axes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .axis{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .axis .cap{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint)}
+  .axis .stage{font-size:21px;font-weight:800;margin:5px 0 2px}
+  .axis.disc .stage{color:var(--ember-soft)}
+  .axis.wealth .stage{color:var(--gold)}
+  .axis .meta{font-family:"Spline Sans Mono",monospace;font-size:11px;color:var(--ink-dim)}
+  .axis .pbar{height:6px;background:var(--bg);border-radius:999px;margin-top:10px;overflow:hidden;border:1px solid var(--line)}
+  .axis .pbar i{display:block;height:100%;border-radius:999px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+  .axis.disc .pbar i{background:linear-gradient(90deg,var(--ember),var(--gold))}
+  .axis.wealth .pbar i{background:linear-gradient(90deg,var(--gold),var(--cyan))}
+
+  /* progress */
+  .rank-card{background:linear-gradient(135deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .rank-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .rank-name{font-size:30px;font-weight:800;line-height:1}
+  .rank-emblem{font-size:40px}
+  .rank-sub{color:var(--ink-dim);font-size:13px;margin-top:8px;font-family:"Spline Sans Mono",monospace}
+  .progbar{height:9px;background:var(--bg);border-radius:999px;margin-top:18px;overflow:hidden;border:1px solid var(--line)}
+  .progbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ember),var(--gold));border-radius:999px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+  .rank-next{display:flex;justify-content:space-between;font-family:"Spline Sans Mono",monospace;font-size:11px;color:var(--ink-faint);margin-top:8px}
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 14px;text-align:center}
+  .stat b{display:block;font-family:"Spline Sans Mono",monospace;font-size:26px;font-weight:700;letter-spacing:-.02em}
+  .stat span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+  .heat-wrap{margin-top:24px}
+  .heat{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px}
+  .heat-col{display:flex;flex-direction:column;gap:4px}
+  .heat-cell{width:15px;height:15px;border-radius:4px;background:var(--panel-2);border:1px solid rgba(255,255,255,.02)}
+  .heat-legend{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:10px;font-size:11px;color:var(--ink-faint);font-family:"Spline Sans Mono",monospace}
+  .heat-legend .cells{display:flex;gap:3px}
+  .heat-legend .heat-cell{width:12px;height:12px}
+  .ladder-row{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:8px}
+  .ladder-row .cat{flex:1;font-weight:600;font-size:15px}
+  .ladder-row .tier{font-family:"Spline Sans Mono",monospace;font-size:12px;padding:3px 10px;border-radius:8px}
+  .ladder-row .cnt{font-family:"Spline Sans Mono",monospace;font-size:12px;color:var(--ink-faint);min-width:70px;text-align:right}
+  .t-none{color:var(--ink-faint);background:var(--panel-2)}
+  .t-bronze{color:#C98A5E;background:rgba(201,138,94,.12)}
+  .t-silver{color:#C4CBD4;background:rgba(196,203,212,.12)}
+  .t-gold{color:var(--gold);background:rgba(217,164,65,.14)}
+  .t-diamond{color:var(--cyan);background:rgba(127,216,232,.14)}
+
+  /* wealth */
+  .nw-card{background:linear-gradient(135deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .nw-card .glow{position:absolute;top:-50%;right:-15%;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(217,164,65,.14),transparent 70%);pointer-events:none}
+  .nw-label{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-faint)}
+  .nw-value{font-family:"Spline Sans Mono",monospace;font-size:42px;font-weight:700;letter-spacing:-.02em;margin:6px 0 4px;line-height:1}
+  .nw-delta{font-family:"Spline Sans Mono",monospace;font-size:13px}
+  .nw-delta.up{color:var(--green)}.nw-delta.down{color:var(--red)}.nw-delta.flat{color:var(--ink-faint)}
+  .nw-tier{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(217,164,65,.3);background:rgba(217,164,65,.07);padding:6px 12px;border-radius:999px}
+  .bd-row{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 16px;margin-bottom:8px;font-size:15px}
+  .bd-row .bv{font-family:"Spline Sans Mono",monospace}
+  .bd-row.equity{border-color:rgba(232,116,59,.35);background:rgba(232,116,59,.06)}
+  .bd-row.liab .bv{color:var(--red)}
+  .bd-row .bn small{color:var(--ink-faint);font-size:11px;display:block;font-family:"Spline Sans Mono",monospace}
+  .nw-chart{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 14px 10px}
+
+  .add-btn{width:100%;border:1px dashed var(--line);background:transparent;color:var(--ember-soft);padding:14px;border-radius:var(--radius);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;letter-spacing:.04em;transition:.18s;margin-bottom:18px}
+  .add-btn:hover{border-color:var(--ember);background:rgba(232,116,59,.06)}
+  .add-btn.gold{color:var(--gold)}.add-btn.gold:hover{border-color:var(--gold);background:rgba(217,164,65,.06)}
+  .r-task{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:9px;display:flex;align-items:center;gap:12px}
+  .r-task .rn{flex:1}
+  .r-task .rn .rt-name{font-weight:600;font-size:15px}
+  .r-task .rn .rt-meta{font-family:"Spline Sans Mono",monospace;font-size:11px;color:var(--ink-faint);margin-top:3px}
+  .icon-btn{background:var(--panel-2);border:1px solid var(--line);color:var(--ink-dim);border-radius:9px;width:34px;height:34px;cursor:pointer;font-size:15px;transition:.15s;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .icon-btn:hover{color:var(--ink);border-color:var(--ink-faint)}
+  .icon-btn.del:hover{color:var(--red);border-color:var(--red)}
+
+  .modal-back{position:fixed;inset:0;background:rgba(8,7,5,.72);backdrop-filter:blur(6px);z-index:50;display:none;align-items:flex-end;justify-content:center}
+  .modal-back.open{display:flex;animation:fade .2s both}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{background:var(--bg-2);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:680px;padding:24px 22px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.6);animation:slideUp .3s cubic-bezier(.2,.7,.2,1) both;max-height:92vh;overflow-y:auto}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+  @media(min-width:560px){.modal-back{align-items:center}.modal{border-radius:22px}}
+  .modal h2{font-size:20px;font-weight:700;margin-bottom:4px}
+  .modal .msub{font-size:13px;color:var(--ink-dim);margin-bottom:18px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:7px}
+  .field input[type=text],.field input[type=number]{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px 14px;color:var(--ink);font-family:"Spline Sans Mono",monospace;font-size:15px}
+  .field input:focus{outline:none;border-color:var(--ember)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{flex:1;min-width:fit-content;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 10px;font-size:13px;cursor:pointer;transition:.15s;font-weight:500;color:var(--ink-dim)}
+  .chip.on{background:rgba(232,116,59,.14);border-color:var(--ember);color:var(--ember-soft)}
+  .chip.sm{padding:9px 0;font-family:"Spline Sans Mono",monospace;font-size:13px}
+  .equity-preview{background:rgba(232,116,59,.07);border:1px solid rgba(232,116,59,.3);border-radius:12px;padding:13px 15px;font-size:13px;color:var(--ink-dim);margin-bottom:16px}
+  .equity-preview b{font-family:"Spline Sans Mono",monospace;color:var(--ember-soft);font-size:17px;display:block;margin-top:3px}
+  .li-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+  .li-row input.nm{flex:1.4}.li-row input.vl{flex:1}
+  .li-row select{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:0 8px;font-family:inherit;font-size:12px;height:44px}
+  .modal-actions{display:flex;gap:10px;margin-top:22px}
+  .btn{flex:1;padding:14px;border-radius:12px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--line);transition:.15s}
+  .btn.primary{background:var(--ember);border-color:var(--ember);color:#1a0f08}
+  .btn.primary:hover{background:var(--ember-soft)}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:#1a1305}
+  .btn.ghost{background:transparent;color:var(--ink-dim)}
+  .btn.ghost:hover{color:var(--ink)}
+  .set-block{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+  .set-block h4{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:12px}
+  .note{font-size:12px;color:var(--ink-faint);background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--ember);border-radius:10px;padding:13px 15px;line-height:1.6;margin-top:14px}
+
+  nav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(19,17,14,.86);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:9px 4px calc(9px + env(safe-area-inset-bottom))}
+  .nav-inner{max-width:680px;margin:0 auto;display:flex}
+  .nav-btn{flex:1;background:none;border:none;color:var(--ink-faint);font-family:inherit;font-size:10px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:5px;transition:.18s}
+  .nav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
+  .nav-btn.active{color:var(--ember)}
+  .nav-btn:active{transform:scale(.94)}
+  .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;font-size:13px;font-weight:600;z-index:60;opacity:0;transition:.3s;pointer-events:none;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="mark">FORGE</div><div class="sub">Hold yourself to 100%</div></div>
+    <div class="hdr-right">
+      <div class="today-date mono" id="dateLabel"></div>
+      <button class="gear" onclick="openSettings()" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <!-- TODAY -->
+  <section class="view active" id="view-today">
+    <div class="hero">
+      <div class="glow"></div>
+      <div class="ring-wrap">
+        <div class="ring">
+          <svg width="168" height="168" viewBox="0 0 168 168">
+            <circle cx="84" cy="84" r="74" stroke="var(--line)" stroke-width="13" fill="none"/>
+            <circle id="ringFill" cx="84" cy="84" r="74" stroke="url(#grad)" stroke-width="13" fill="none" stroke-linecap="round" stroke-dasharray="464.96" stroke-dashoffset="464.96" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)"/>
+            <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--ember)"/><stop offset="100%" stop-color="var(--gold)"/></linearGradient></defs>
+          </svg>
+          <div class="pct"><b class="mono" id="todayPct">0%</b><span>Today</span></div>
+        </div>
+        <div class="hero-meta">
+          <div id="perfectBadge"></div>
+          <div class="streak"><span class="flame" id="flame">🔥</span><span class="n mono" id="streakN">0</span><span class="lbl">day perfect streak</span></div>
+          <div class="ledger-line"><span>Required done</span><b class="mono" id="reqDone">0 / 0</b></div>
+          <div class="ledger-line"><span>Weighted points</span><b class="mono" id="ptsToday">0 / 0</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="quote-card" id="quoteCard">
+      <div class="qmark">&#8221;</div>
+      <div class="qhead"><span class="qlabel">Quote of the day</span><button class="qfav" id="qfav" onclick="toggleSaveDaily()" title="Save to Personal">&#9734;</button></div>
+      <div class="qtext" id="qText"></div>
+      <div class="qby">&mdash; <span class="who-link" id="qWho"></span></div>
+    </div>
+    <div id="todayTasks"></div>
+  </section>
+
+  <!-- CHARACTER -->
+  <section class="view" id="view-character">
+    <div class="char-stage">
+      <canvas id="charCanvas"></canvas>
+      <div class="char-fallback" id="charFallback" style="display:none">3D engine couldn't load — connect to the internet once and reopen. Your character lives here.</div>
+      <div class="char-hint">drag to rotate</div>
+    </div>
+    <div class="axes">
+      <div class="axis disc">
+        <div class="cap">Discipline · body & aura</div>
+        <div class="stage" id="discStage">Unforged</div>
+        <div class="meta" id="discMeta">0 perfect days</div>
+        <div class="pbar"><i id="discBar" style="width:0%"></i></div>
+      </div>
+      <div class="axis wealth">
+        <div class="cap">Wealth · the world</div>
+        <div class="stage" id="wealthStage">Origin</div>
+        <div class="meta" id="wealthMeta">$0</div>
+        <div class="pbar"><i id="wealthBar" style="width:0%"></i></div>
+      </div>
+    </div>
+    <div class="note">Your physique and aura grow as you stack perfect days and streaks. The world behind you — platform, skyline, gold — rises as your net worth climbs. Log days on <b>Today</b>, update money on <b>Wealth</b>.</div>
+  </section>
+
+  <!-- WEALTH -->
+  <section class="view" id="view-wealth">
+    <div class="nw-card">
+      <div class="glow"></div>
+      <div class="nw-label">Net Worth</div>
+      <div class="nw-value" id="nwValue">$0</div>
+      <div class="nw-delta flat" id="nwDelta">—</div>
+      <div class="nw-tier" id="nwTier">◆ Origin</div>
+    </div>
+    <button class="add-btn gold" onclick="openEntry()" style="margin-top:18px">+ Add / update this month</button>
+    <div class="section-head"><h3>Breakdown</h3><div class="rule"></div><div class="frac mono" id="nwMonth"></div></div>
+    <div id="nwBreakdown"></div>
+    <div class="section-head" style="margin-top:24px"><h3>Net Worth Over Time</h3><div class="rule"></div></div>
+    <div class="nw-chart" id="nwChart"></div>
+  </section>
+
+  <!-- ROUTINE -->
+  <section class="view" id="view-routine">
+    <button class="add-btn" onclick="openEditor()">+ Add a habit</button>
+    <div id="routineList"></div>
+  </section>
+</div>
+
+<!-- habit editor -->
+<div class="modal-back" id="editorBack">
+  <div class="modal">
+    <h2 id="editorTitle">Add a habit</h2><div class="msub">Define it, weight it, set the days.</div>
+    <div class="field"><label>Habit name</label><input type="text" id="fName" placeholder="e.g. Cold Shower" autocomplete="off" style="font-family:inherit"></div>
+    <div class="field"><label>Category</label><div class="chips" id="fCategory"></div></div>
+    <div class="field"><label>Type</label><div class="chips">
+      <div class="chip on" data-type="do" onclick="pickType('do')">Do it ✓</div>
+      <div class="chip" data-type="avoid" onclick="pickType('avoid')">Avoid it ✕</div></div></div>
+    <div class="field"><label>Importance (weight)</label><div class="chips">
+      <div class="chip sm" data-w="1" onclick="pickWeight(1)">×1</div>
+      <div class="chip sm on" data-w="2" onclick="pickWeight(2)">×2</div>
+      <div class="chip sm" data-w="3" onclick="pickWeight(3)">×3</div></div></div>
+    <div class="field"><label>Counts toward a Perfect Day?</label><div class="chips">
+      <div class="chip on" data-req="1" onclick="pickReq(true)">Required</div>
+      <div class="chip" data-req="0" onclick="pickReq(false)">Bonus</div></div></div>
+    <div class="field"><label>Which days</label><div class="chips" id="fDays"></div></div>
+    <div class="modal-actions"><button class="btn ghost" onclick="closeModal('editorBack')">Cancel</button><button class="btn primary" onclick="saveTask()">Save habit</button></div>
+  </div>
+</div>
+
+<!-- wealth entry -->
+<div class="modal-back" id="entryBack">
+  <div class="modal">
+    <h2>This month's numbers</h2><div class="msub">Enter gross profit — your equity is computed automatically. Add cash, car, stocks, crypto, debts below.</div>
+    <div class="field"><label>Month</label><input type="text" id="eMonth" placeholder="YYYY-MM"></div>
+    <div class="field"><label>Monthly Gross Profit ($)</label><input type="number" id="eGross" placeholder="14000" oninput="updateEquityPreview()"></div>
+    <div class="equity-preview">Your 25% equity value at this gross profit:<b id="equityPrev">$0</b></div>
+    <div class="field"><label>Other assets & liabilities</label><div id="liList"></div>
+      <button class="add-btn" style="margin:4px 0 0;padding:11px" onclick="addLiRow()">+ Add line item</button></div>
+    <div class="modal-actions"><button class="btn ghost" onclick="closeModal('entryBack')">Cancel</button><button class="btn gold" onclick="saveEntry()">Save month</button></div>
+  </div>
+</div>
+
+<!-- settings -->
+<div class="modal-back" id="settingsBack">
+  <div class="modal">
+    <h2>Settings</h2><div class="msub">Finance assumptions & your data.</div>
+    <div class="set-block" style="border:none;padding:0;margin:0">
+      <h4>Equity formula</h4>
+      <div class="field"><label>Evaluation multiple</label><div class="chips">
+        <div class="chip sm" data-mult="10" onclick="pickMult(10)">10×</div>
+        <div class="chip sm on" data-mult="12.5" onclick="pickMult(12.5)">12.5×</div>
+        <div class="chip sm" data-mult="15" onclick="pickMult(15)">15×</div></div></div>
+      <div class="field"><label>Your stake (%)</label><input type="number" id="sStake" oninput="saveSettings()"></div>
+      <div class="field"><label>Non-salary monthly overhead ($)</label><input type="number" id="sExpense" oninput="saveSettings()"></div>
+    </div>
+    <div class="set-block"><h4>Cloud sync (GitHub)</h4>
+      <div class="field"><label>Repo owner</label><input type="text" id="ghOwner" placeholder="ScottTheGoat" autocomplete="off" oninput="saveGHFields()"></div>
+      <div class="field"><label>Repo name (private)</label><input type="text" id="ghRepo" placeholder="TheForge" autocomplete="off" oninput="saveGHFields()"></div>
+      <div class="field"><label>Branch</label><input type="text" id="ghBranch" placeholder="main" autocomplete="off" oninput="saveGHFields()"></div>
+      <div class="field"><label>File path</label><input type="text" id="ghPath" placeholder="forge-data.json" autocomplete="off" oninput="saveGHFields()"></div>
+      <div class="field"><label>Access token (stays on this device only)</label><input type="password" id="ghToken" placeholder="github_pat_…" autocomplete="off" oninput="saveGHFields()"></div>
+      <div class="modal-actions" style="margin-top:0"><button class="btn ghost" onclick="ghPull()">Pull from cloud</button><button class="btn primary" onclick="ghPush()">Push to cloud</button></div>
+      <div id="syncStatus" class="mono" style="font-size:11px;color:var(--ink-faint);margin-top:10px">Not connected</div>
+    </div>
+    <div class="set-block"><h4>Your data</h4>
+      <div class="modal-actions" style="margin-top:0">
+        <button class="btn ghost" onclick="exportData()">Export backup</button>
+        <button class="btn ghost" onclick="document.getElementById('importFile').click()">Import</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" onchange="importData(event)">
+      <button class="btn ghost" style="width:100%;margin-top:10px;color:var(--red)" onclick="resetAll()">Reset everything</button>
+    </div>
+    <div class="note"><b>Free auto-sync, when ready:</b> this app can push <span class="mono">forge-data.json</span> to a private GitHub repo via a token so phone &amp; PC share one record — no server, no cost. Say the word.</div>
+    <div class="modal-actions"><button class="btn primary" onclick="closeModal('settingsBack')">Done</button></div>
+  </div>
+</div>
+
+<nav><div class="nav-inner">
+  <button class="nav-btn active" data-view="today" onclick="go('today')"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-11" stroke-linecap="round" stroke-linejoin="round"/></svg>Today</button>
+  <button class="nav-btn" data-view="character" onclick="go('character')"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.2"/><path d="M5 20c0-4 3.2-6.5 7-6.5S19 16 19 20" stroke-linecap="round"/></svg>Character</button>
+  <button class="nav-btn" data-view="wealth" onclick="go('wealth')"><svg viewBox="0 0 24 24"><path d="M12 2v20M7 6h7a3 3 0 010 6H8a3 3 0 000 6h8" stroke-linecap="round" stroke-linejoin="round"/></svg>Wealth</button>
+  <button class="nav-btn" data-view="progress" onclick="go('progress')"><svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8" stroke-linecap="round"/></svg>Progress</button>
+  <button class="nav-btn" data-view="routine" onclick="go('routine')"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/></svg>Routine</button>
+  <button class="nav-btn" data-view="personal" onclick="go('personal')"><svg viewBox="0 0 24 24"><path d="M12 3l2.3 4.7 5.2.8-3.8 3.6.9 5.1L12 14.9 7.2 17.4l.9-5.1L4.3 8.5l5.2-.8z" stroke-linejoin="round"/></svg>Personal</button>
+</div></nav>
+
+<!-- PROGRESS (kept simple, lives after nav for source clarity but shown via go()) -->
+<div class="app" style="padding-top:0">
+<section class="view" id="view-progress">
+  <div class="rank-card">
+    <div class="rank-top"><div><div class="rank-name" id="rankName">Initiate</div><div class="rank-sub" id="rankSub"></div></div><div class="rank-emblem" id="rankEmblem">🜂</div></div>
+    <div class="progbar"><i id="rankBar" style="width:0%"></i></div>
+    <div class="rank-next"><span id="rankFrom"></span><span id="rankTo"></span></div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat"><b class="mono" id="sPerfect">0</b><span>Perfect Days</span></div>
+    <div class="stat"><b class="mono" id="sLongest">0</b><span>Longest Streak</span></div>
+    <div class="stat"><b class="mono" id="sPoints">0</b><span>Total Points</span></div>
+  </div>
+  <div class="heat-wrap"><div class="section-head"><h3>Last 18 Weeks</h3><div class="rule"></div></div>
+    <div class="heat" id="heat"></div>
+    <div class="heat-legend"><span>0%</span><div class="cells" id="heatLegend"></div><span>100%</span></div></div>
+  <div class="section"><div class="section-head"><h3>Mastery Ladders</h3><div class="rule"></div></div><div class="ladder" id="ladder"></div></div>
+</section>
+<section class="view" id="view-personal">
+  <div class="section-head"><h3>Notes</h3><div class="rule"></div></div>
+  <div class="note-input">
+    <textarea id="noteInput" placeholder="A note to yourself&hellip; thoughts, wins, lessons."></textarea>
+    <button class="btn primary" style="flex:0 0 auto;width:auto;padding:0 18px" onclick="addNote()">Add</button>
+  </div>
+  <div id="notesList"></div>
+  <div class="section-head" style="margin-top:26px"><h3>Saved Quotes</h3><div class="rule"></div></div>
+  <div id="savedList"></div>
+</section>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="bioTip"></div>
+
+<script>
+"use strict";
+/* ============ CONSTANTS ============ */
+const KEY="forge_data_v2";
+const CATS=["Discipline","Body","Nutrition","Mind","Hygiene"];
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const RANKS=[{name:"Initiate",emblem:"🜂",at:0},{name:"Bronze",emblem:"🥉",at:7},{name:"Silver",emblem:"🥈",at:30},{name:"Gold",emblem:"🥇",at:100},{name:"Diamond",emblem:"💎",at:365}];
+const CAT_TIERS=[{n:"Diamond",cls:"t-diamond",at:1000},{n:"Gold",cls:"t-gold",at:365},{n:"Silver",cls:"t-silver",at:100},{n:"Bronze",cls:"t-bronze",at:30}];
+// discipline -> physique stage (by perfect days)
+const PHYS=[{name:"Unforged",at:0},{name:"Tempered",at:7},{name:"Hardened",at:30},{name:"Forged",at:100},{name:"Ascendant",at:365}];
+// aura level by current streak
+const AURA=[0,3,7,21,60]; // index = level threshold
+// wealth -> world tier (by net worth)
+const WEALTH=[{label:"Origin",min:0},{label:"Foundation",min:250000},{label:"Ascent",min:1000000},{label:"Established",min:2500000},{label:"Empire",min:5000000},{label:"Apex",min:10000000}];
+
+/* ============ STATE ============ */
+function uid(){return Math.random().toString(36).slice(2,9)}
+function seed(){
+  const all=[0,1,2,3,4,5,6];
+  const mk=(name,cat,w,req,type="do",days=all)=>({id:uid(),name,cat,w,req,type,days,active:true,effectiveFrom:"1970-01-01"});
+  const m=new Date();const mk2=m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0");
+  return {
+    version:2,
+    settings:{mult:12.5,stake:25,expense:4555.6},
+    tasks:[
+      mk("6:30 AM Wake Up","Discipline",3,true),
+      mk("90% Daily Productivity","Discipline",3,true),
+      mk("Gym","Body",3,true),
+      mk("Cold Shower","Body",2,true),
+      mk("Vitamins","Nutrition",2,true),
+      mk("3 Meals","Nutrition",2,true),
+      mk("Protein Shake","Nutrition",1,false),
+      mk("Read 30 Minutes","Mind",2,true),
+      mk("Brush Teeth (AM)","Hygiene",1,true),
+      mk("Brush Teeth (PM)","Hygiene",1,true),
+      mk("Skin Care","Hygiene",1,false),
+      mk("No Nicotine","Discipline",3,true,"avoid"),
+      mk("No Caffeine After Noon","Discipline",1,false,"avoid"),
+    ],
+    log:{},
+    snapshots:[{month:mk2,gross:14000,items:[]}],
+    saved:[],notes:[]
+  };
+}
+let D=load();
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);o.settings=o.settings||{mult:12.5,stake:25,expense:4555.6};o.snapshots=o.snapshots||[];o.log=o.log||{};o.tasks=(o.tasks||[]).map(t=>{if(!t.effectiveFrom)t.effectiveFrom="1970-01-01";return t;});o.saved=o.saved||[];o.notes=o.notes||[];return o;}}catch(e){}
+  const s=seed();try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}return s;
+}
+function save(){try{D.updatedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(D));}catch(e){toast("Storage blocked — export often")}if(typeof GH!=="undefined"&&GH.token)scheduleGhPush();}
+
+/* ============ DATES / SCORING ============ */
+function dkey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayKey(){return dkey(new Date())}
+function weekdayMon(d){return (d.getDay()+6)%7}
+function scheduled(k){const d=new Date(k+"T00:00:00");const wd=weekdayMon(d);return D.tasks.filter(t=>t.active&&t.days.includes(wd)&&(!t.effectiveFrom||k>=t.effectiveFrom));}
+function dayScore(k){
+  const tasks=scheduled(k);const log=D.log[k]||{};
+  let total=0,got=0,reqTotal=0,reqGot=0;
+  tasks.forEach(t=>{total+=t.w;if(t.req)reqTotal++;if(log[t.id]){got+=t.w;if(t.req)reqGot++;}});
+  return {pct:total?Math.round(got/total*100):0,got,total,reqGot,reqTotal,perfect:reqTotal>0?reqGot===reqTotal:(total>0&&got===total),hasTasks:tasks.length>0};
+}
+function streakEndingToday(){let n=0;const d=new Date();if(!dayScore(todayKey()).perfect)d.setDate(d.getDate()-1);
+  while(n<3000){const s=dayScore(dkey(d));if(s.hasTasks&&s.perfect){n++;d.setDate(d.getDate()-1);}else break;}return n;}
+function totalPerfectDays(){let n=0;for(const k in D.log)if(dayScore(k).perfect)n++;return n;}
+function longestStreak(){const keys=Object.keys(D.log).filter(k=>dayScore(k).perfect).sort();let best=0,cur=0,prev=null;
+  keys.forEach(k=>{const d=new Date(k+"T00:00:00");if(prev&&(d-prev)===86400000)cur++;else cur=1;best=Math.max(best,cur);prev=d;});return best;}
+function totalPoints(){let p=0;for(const k in D.log){const l=D.log[k];D.tasks.forEach(t=>{if(l[t.id])p+=t.w;});}return p;}
+function catCompletions(cat){let n=0;for(const k in D.log){const l=D.log[k];D.tasks.forEach(t=>{if(t.cat===cat&&l[t.id])n++;});}return n;}
+
+/* ============ FINANCE ============ */
+function equityFor(gross){const s=D.settings;const monthlyNet=gross-s.expense;const evalv=monthlyNet*12*s.mult;return Math.max(0,evalv*(s.stake/100));}
+function snapNetWorth(snap){let nw=equityFor(snap.gross||0);(snap.items||[]).forEach(it=>{const v=Number(it.value)||0;nw+=it.type==="liability"?-v:v;});return nw;}
+function latestSnap(){if(!D.snapshots.length)return null;return [...D.snapshots].sort((a,b)=>a.month<b.month?-1:1).slice(-1)[0];}
+function prevSnap(){const s=[...D.snapshots].sort((a,b)=>a.month<b.month?-1:1);return s.length>=2?s[s.length-2]:null;}
+function currentNetWorth(){const l=latestSnap();return l?snapNetWorth(l):0;}
+function wealthTier(nw){let i=0;for(let k=0;k<WEALTH.length;k++)if(nw>=WEALTH[k].min)i=k;return i;}
+function fmt$(n){const neg=n<0;n=Math.abs(Math.round(n));let s;if(n>=1e6)s="$"+(n/1e6).toFixed(2)+"M";else if(n>=1e3)s="$"+(n/1e3).toFixed(1)+"K";else s="$"+n;return neg?"-"+s:s;}
+function fmtFull(n){return (n<0?"-$":"$")+Math.abs(Math.round(n)).toLocaleString();}
+
+/* ============ TODAY ============ */
+function renderToday(){
+  const k=todayKey();const s=dayScore(k);
+  document.getElementById("todayPct").textContent=s.pct+"%";
+  const C=464.96;document.getElementById("ringFill").style.strokeDashoffset=C-(C*s.pct/100);
+  document.getElementById("reqDone").textContent=s.reqGot+" / "+s.reqTotal;
+  document.getElementById("ptsToday").textContent=s.got+" / "+s.total;
+  const str=streakEndingToday();
+  document.getElementById("streakN").textContent=str;
+  document.getElementById("flame").style.opacity=str>0?1:.3;
+  const pb=document.getElementById("perfectBadge");
+  pb.innerHTML=s.perfect&&s.hasTasks?'<span class="perfect-badge">✦ Perfect day locked in</span>':(s.hasTasks?'<span class="perfect-badge" style="color:var(--ink-faint);border-color:var(--line);background:transparent">'+(s.reqTotal-s.reqGot)+' required left</span>':'');
+  const wrap=document.getElementById("todayTasks");wrap.innerHTML="";
+  const tasks=scheduled(k);
+  if(!tasks.length){wrap.innerHTML='<div class="empty">No habits scheduled today. Add some in Routine.</div>';return;}
+  const log=D.log[k]||{};
+  CATS.forEach(cat=>{
+    const ct=tasks.filter(t=>t.cat===cat);if(!ct.length)return;
+    const done=ct.filter(t=>log[t.id]).length;
+    const sec=document.createElement("div");sec.className="section";
+    sec.innerHTML='<div class="section-head"><h3>'+cat+'</h3><div class="rule"></div><div class="frac mono">'+done+'/'+ct.length+'</div></div>';
+    ct.forEach(t=>{
+      const on=!!log[t.id];const el=document.createElement("div");
+      el.className="task"+(on?" done":"")+(t.type==="avoid"?" avoid-type":"");
+      el.onclick=()=>toggle(t.id);
+      el.innerHTML='<div class="box"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div><div class="name">'+esc(t.name)+'</div><div class="tags">'+(t.type==="avoid"?'<span class="tag avoid">AVOID</span>':'')+'<span class="tag '+(t.req?'req':'bonus')+'">'+(t.req?'REQ':'BONUS')+'</span><span class="tag w">×'+t.w+'</span></div>';
+      sec.appendChild(el);
+    });
+    wrap.appendChild(sec);
+  });
+}
+function toggle(id){const k=todayKey();const was=dayScore(k).perfect;if(!D.log[k])D.log[k]={};if(D.log[k][id])delete D.log[k][id];else D.log[k][id]=true;
+  if(Object.keys(D.log[k]).length===0)delete D.log[k];save();renderToday();const now=dayScore(k).perfect;if(charReady)updateCharacter();if(!was&&now)celebrate("\u2726 Perfect day \u2014 locked in.");}
+
+/* ============ PROGRESS ============ */
+function renderProgress(){
+  const perfect=totalPerfectDays();
+  document.getElementById("sPerfect").textContent=perfect;
+  document.getElementById("sLongest").textContent=longestStreak();
+  document.getElementById("sPoints").textContent=totalPoints();
+  let cur=RANKS[0],next=null;for(let i=0;i<RANKS.length;i++){if(perfect>=RANKS[i].at){cur=RANKS[i];next=RANKS[i+1]||null;}}
+  document.getElementById("rankName").textContent=cur.name;
+  document.getElementById("rankEmblem").textContent=cur.emblem;
+  document.getElementById("rankSub").textContent=perfect+" perfect days forged";
+  if(next){const span=next.at-cur.at,prog=(perfect-cur.at)/span*100;
+    document.getElementById("rankBar").style.width=Math.min(100,prog)+"%";
+    document.getElementById("rankFrom").textContent=cur.name;
+    document.getElementById("rankTo").textContent=(next.at-perfect)+" days → "+next.name;
+  }else{document.getElementById("rankBar").style.width="100%";document.getElementById("rankFrom").textContent="Mastery";document.getElementById("rankTo").textContent="Diamond achieved";}
+  renderHeat();renderLadder();
+}
+function heatColor(s){if(!s.hasTasks)return "var(--panel-2)";if(s.pct===0)return "#3a2018";
+  const st=[[58,45,37],[201,138,94],[127,176,105]];const t=s.pct/100;let c;
+  if(t<.5)c=mix(st[0],st[1],t/.5);else c=mix(st[1],st[2],(t-.5)/.5);return"rgb("+c[0]+","+c[1]+","+c[2]+")";}
+function mix(a,b,t){return[Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)]}
+function renderHeat(){
+  const heat=document.getElementById("heat");heat.innerHTML="";const weeks=18;const today=new Date();today.setHours(0,0,0,0);
+  const start=new Date(today);start.setDate(start.getDate()-(weeks*7-1+weekdayMon(today)));let d=new Date(start);
+  for(let w=0;w<weeks;w++){const col=document.createElement("div");col.className="heat-col";
+    for(let i=0;i<7;i++){const cell=document.createElement("div");cell.className="heat-cell";const k=dkey(d);
+      if(d<=today){const s=dayScore(k);cell.style.background=heatColor(s);cell.title=k+" — "+(s.hasTasks?s.pct+"%":"no tasks");}else cell.style.opacity=.25;
+      col.appendChild(cell);d.setDate(d.getDate()+1);}heat.appendChild(col);}
+  const lg=document.getElementById("heatLegend");lg.innerHTML="";[0,25,50,75,100].forEach(p=>{const c=document.createElement("div");c.className="heat-cell";c.style.background=heatColor({pct:p,hasTasks:true});lg.appendChild(c);});
+}
+function renderLadder(){const wrap=document.getElementById("ladder");wrap.innerHTML="";
+  CATS.forEach(cat=>{if(!D.tasks.some(t=>t.cat===cat&&t.active))return;const n=catCompletions(cat);
+    let tier={n:"—",cls:"t-none"};for(const T of CAT_TIERS){if(n>=T.at){tier=T;break;}}
+    const upcoming=[...CAT_TIERS].reverse().find(T=>n<T.at);const nextAt=upcoming?upcoming.at:null;
+    const row=document.createElement("div");row.className="ladder-row";
+    row.innerHTML='<div class="cat">'+cat+'</div><div class="tier '+tier.cls+'">'+tier.n+'</div><div class="cnt">'+n+(nextAt?(' / '+nextAt):' ✓')+'</div>';wrap.appendChild(row);});}
+
+/* ============ ROUTINE ============ */
+function renderRoutine(){const list=document.getElementById("routineList");list.innerHTML="";
+  if(!D.tasks.length){list.innerHTML='<div class="empty">No habits yet.</div>';return;}
+  CATS.forEach(cat=>{const ct=D.tasks.filter(t=>t.cat===cat);if(!ct.length)return;
+    const head=document.createElement("div");head.className="section-head";head.style.marginTop="6px";
+    head.innerHTML='<h3>'+cat+'</h3><div class="rule"></div>';list.appendChild(head);
+    ct.forEach(t=>{const dtxt=t.days.length===7?"Every day":t.days.map(i=>DAYS[i]).join(" ");
+      const el=document.createElement("div");el.className="r-task";
+      el.innerHTML='<div class="rn"><div class="rt-name">'+esc(t.name)+(t.type==="avoid"?' <span class="tag avoid">AVOID</span>':'')+'</div><div class="rt-meta">×'+t.w+' · '+(t.req?"required":"bonus")+' · '+dtxt+'</div></div><button class="icon-btn" onclick="openEditor(\''+t.id+'\')">✎</button><button class="icon-btn del" onclick="delTask(\''+t.id+'\')">✕</button>';
+      list.appendChild(el);});});}
+function delTask(id){const t=D.tasks.find(x=>x.id===id);if(!t)return;if(!confirm('Delete "'+t.name+'"? Past history stays.'))return;
+  D.tasks=D.tasks.filter(x=>x.id!==id);save();renderRoutine();renderToday();toast("Habit removed");}
+
+/* ============ HABIT EDITOR ============ */
+let editing=null,form={type:"do",w:2,req:true,cat:"Discipline",days:[0,1,2,3,4,5,6]};
+function openEditor(id){editing=id||null;buildChips();
+  if(id){const t=D.tasks.find(x=>x.id===id);form={type:t.type,w:t.w,req:t.req,cat:t.cat,days:[...t.days]};
+    document.getElementById("fName").value=t.name;document.getElementById("editorTitle").textContent="Edit habit";}
+  else{form={type:"do",w:2,req:true,cat:"Discipline",days:[0,1,2,3,4,5,6]};document.getElementById("fName").value="";document.getElementById("editorTitle").textContent="Add a habit";}
+  syncChips();openModal('editorBack');}
+function buildChips(){const fc=document.getElementById("fCategory");fc.innerHTML="";
+  CATS.forEach(c=>{const ch=document.createElement("div");ch.className="chip";ch.dataset.cat=c;ch.textContent=c;ch.onclick=()=>{form.cat=c;syncChips();};fc.appendChild(ch);});
+  const fd=document.getElementById("fDays");fd.innerHTML="";
+  DAYS.forEach((d,i)=>{const ch=document.createElement("div");ch.className="chip sm";ch.dataset.day=i;ch.textContent=d;ch.onclick=()=>{if(form.days.includes(i))form.days=form.days.filter(x=>x!==i);else form.days.push(i);syncChips();};fd.appendChild(ch);});}
+function syncChips(){
+  document.querySelectorAll('#fCategory .chip').forEach(c=>c.classList.toggle("on",c.dataset.cat===form.cat));
+  document.querySelectorAll('#fDays .chip').forEach(c=>c.classList.toggle("on",form.days.includes(+c.dataset.day)));
+  document.querySelectorAll('[data-type]').forEach(c=>c.classList.toggle("on",c.dataset.type===form.type));
+  document.querySelectorAll('[data-w]').forEach(c=>c.classList.toggle("on",+c.dataset.w===form.w));
+  document.querySelectorAll('[data-req]').forEach(c=>c.classList.toggle("on",(c.dataset.req==="1")===form.req));}
+function pickType(v){form.type=v;syncChips();}
+function pickWeight(v){form.w=v;syncChips();}
+function pickReq(v){form.req=v;syncChips();}
+function saveTask(){const name=document.getElementById("fName").value.trim();if(!name){toast("Give it a name");return;}if(!form.days.length){toast("Pick at least one day");return;}
+  if(editing){const t=D.tasks.find(x=>x.id===editing);Object.assign(t,{name,type:form.type,w:form.w,req:form.req,cat:form.cat,days:[...form.days]});}
+  else D.tasks.push({id:uid(),name,type:form.type,w:form.w,req:form.req,cat:form.cat,days:[...form.days],active:true,effectiveFrom:todayKey()});
+  save();closeModal('editorBack');renderRoutine();renderToday();toast(editing?"Saved":"Habit added");}
+
+/* ============ WEALTH RENDER ============ */
+function renderWealth(){
+  const l=latestSnap();const nw=currentNetWorth();
+  document.getElementById("nwValue").textContent=fmtFull(nw);
+  const p=prevSnap();const de=document.getElementById("nwDelta");
+  if(p){const d=nw-snapNetWorth(p);de.className="nw-delta "+(d>0?"up":d<0?"down":"flat");de.textContent=(d>0?"▲ ":d<0?"▼ ":"")+fmt$(Math.abs(d))+" vs "+p.month;}
+  else{de.className="nw-delta flat";de.textContent="first month logged";}
+  const wt=wealthTier(nw);document.getElementById("nwTier").textContent="◆ "+WEALTH[wt].label;
+  document.getElementById("nwMonth").textContent=l?l.month:"";
+  const bd=document.getElementById("nwBreakdown");bd.innerHTML="";
+  if(l){
+    const eq=equityFor(l.gross);
+    bd.insertAdjacentHTML("beforeend",'<div class="bd-row equity"><div class="bn">Company equity ('+D.settings.stake+'%)<small>'+fmtFull(l.gross)+'/mo gross · '+D.settings.mult+'×</small></div><div class="bv">'+fmtFull(eq)+'</div></div>');
+    (l.items||[]).forEach(it=>{bd.insertAdjacentHTML("beforeend",'<div class="bd-row '+(it.type==="liability"?"liab":"")+'"><div class="bn">'+esc(it.name||"Item")+'</div><div class="bv">'+(it.type==="liability"?"-":"")+fmtFull(Number(it.value)||0)+'</div></div>');});
+  }else bd.innerHTML='<div class="empty">No months logged yet. Tap “Add this month”.</div>';
+  renderNWChart();
+}
+function renderNWChart(){
+  const el=document.getElementById("nwChart");
+  const snaps=[...D.snapshots].sort((a,b)=>a.month<b.month?-1:1);
+  if(snaps.length<2){el.innerHTML='<div style="color:var(--ink-faint);font-size:13px;text-align:center;padding:20px 0">Log a second month to see your trajectory.</div>';return;}
+  const pts=snaps.map(s=>({m:s.month,v:snapNetWorth(s)}));
+  const W=600,H=180,pad=8;const vals=pts.map(p=>p.v);const mn=Math.min(...vals,0),mx=Math.max(...vals);
+  const x=i=>pad+i*(W-2*pad)/(pts.length-1);const y=v=>H-pad-((v-mn)/((mx-mn)||1))*(H-2*pad);
+  let path=pts.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(p.v).toFixed(1)).join(" ");
+  let area=path+" L"+x(pts.length-1).toFixed(1)+" "+(H-pad)+" L"+x(0).toFixed(1)+" "+(H-pad)+" Z";
+  let dots=pts.map((p,i)=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p.v).toFixed(1)+'" r="3" fill="var(--gold)"/>').join("");
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;overflow:visible"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(217,164,65,.28)"/><stop offset="100%" stop-color="rgba(217,164,65,0)"/></linearGradient></defs><path d="'+area+'" fill="url(#ag)"/><path d="'+path+'" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round"/>'+dots+'</svg><div style="display:flex;justify-content:space-between;font-family:Spline Sans Mono,monospace;font-size:11px;color:var(--ink-faint);margin-top:6px"><span>'+pts[0].m+' · '+fmt$(pts[0].v)+'</span><span>'+pts[pts.length-1].m+' · '+fmt$(pts[pts.length-1].v)+'</span></div>';
+}
+
+/* ============ WEALTH ENTRY MODAL ============ */
+function openEntry(){
+  const l=latestSnap();const now=new Date();const curM=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+  document.getElementById("eMonth").value=curM;
+  document.getElementById("eGross").value=l?l.gross:14000;
+  const liList=document.getElementById("liList");liList.innerHTML="";
+  const items=l&&l.items&&l.items.length?l.items:[{name:"Cash",type:"asset",value:""},{name:"Car",type:"asset",value:""}];
+  items.forEach(it=>addLiRow(it));
+  updateEquityPreview();openModal('entryBack');
+}
+function addLiRow(it){const liList=document.getElementById("liList");const row=document.createElement("div");row.className="li-row";
+  const name=it&&it.name?it.name:"";const type=it&&it.type?it.type:"asset";const val=it&&it.value!==undefined?it.value:"";
+  row.innerHTML='<input type="text" class="nm" placeholder="e.g. BTC" value="'+esc(String(name))+'"><select><option value="asset"'+(type==="asset"?" selected":"")+'>Asset</option><option value="liability"'+(type==="liability"?" selected":"")+'>Debt</option></select><input type="number" class="vl" placeholder="0" value="'+esc(String(val))+'"><button class="icon-btn del" onclick="this.parentNode.remove()">✕</button>';
+  liList.appendChild(row);}
+function updateEquityPreview(){const g=Number(document.getElementById("eGross").value)||0;document.getElementById("equityPrev").textContent=fmtFull(equityFor(g));}
+function saveEntry(){
+  const month=document.getElementById("eMonth").value.trim();if(!/^\d{4}-\d{2}$/.test(month)){toast("Month must be YYYY-MM");return;}
+  const gross=Number(document.getElementById("eGross").value)||0;const items=[];
+  document.querySelectorAll("#liList .li-row").forEach(r=>{const nm=r.querySelector(".nm").value.trim();const tp=r.querySelector("select").value;const vl=Number(r.querySelector(".vl").value)||0;if(nm&&vl)items.push({name:nm,type:tp,value:vl});});
+  const ex=D.snapshots.findIndex(s=>s.month===month);const snap={month,gross,items};
+  if(ex>=0)D.snapshots[ex]=snap;else D.snapshots.push(snap);
+  save();closeModal('entryBack');renderWealth();if(charReady)updateCharacter();toast("Month saved");
+}
+
+/* ============ SETTINGS ============ */
+function openSettings(){document.getElementById("sStake").value=D.settings.stake;document.getElementById("sExpense").value=D.settings.expense;
+  document.querySelectorAll('[data-mult]').forEach(c=>c.classList.toggle("on",parseFloat(c.dataset.mult)===D.settings.mult));
+  document.getElementById("ghOwner").value=GH.owner||"";document.getElementById("ghRepo").value=GH.repo||"";document.getElementById("ghBranch").value=GH.branch||"main";document.getElementById("ghPath").value=GH.path||"forge-data.json";document.getElementById("ghToken").value=GH.token||"";
+  setSyncStatus(GH.token?(GH.last?("Connected \u00B7 last sync "+new Date(GH.last).toLocaleString()):"Connected \u2014 tap Pull or Push"):"Not connected");
+  openModal('settingsBack');}
+function pickMult(m){D.settings.mult=m;document.querySelectorAll('[data-mult]').forEach(c=>c.classList.toggle("on",parseFloat(c.dataset.mult)===m));save();refreshAll();}
+function saveSettings(){D.settings.stake=Number(document.getElementById("sStake").value)||25;D.settings.expense=Number(document.getElementById("sExpense").value)||0;save();refreshAll();}
+function exportData(){const blob=new Blob([JSON.stringify(D,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="forge-data.json";a.click();toast("Backup downloaded");}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.tasks)throw 0;D=o;D.settings=D.settings||{mult:12.5,stake:25,expense:4555.6};D.snapshots=D.snapshots||[];D.log=D.log||{};save();refreshAll();closeModal('settingsBack');toast("Data imported");go('today');}catch(err){toast("Invalid file")}};r.readAsText(f);e.target.value="";}
+function resetAll(){if(!confirm("Wipe everything on this device?"))return;D=seed();save();refreshAll();closeModal('settingsBack');toast("Reset done");go('today');}
+
+/* ============ NAV / UTIL ============ */
+function refreshAll(){renderToday();renderTodayQuote();renderProgress();renderRoutine();renderWealth();renderPersonal();if(charReady)updateCharacter();}
+function go(v){
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+  document.getElementById("view-"+v).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+  if(v==="progress")renderProgress();if(v==="routine")renderRoutine();if(v==="today"){renderToday();renderTodayQuote();}if(v==="wealth")renderWealth();if(v==="personal")renderPersonal();
+  charActive=(v==="character");
+  if(v==="character"){initThree();updateCharacter();resizeChar();}
+  window.scrollTo(0,0);
+}
+function openModal(id){document.getElementById(id).classList.add("open");}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+let toastT;function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),1900);}
+["editorBack","entryBack","settingsBack"].forEach(id=>{document.getElementById(id).addEventListener("click",e=>{if(e.target.id===id)closeModal(id);});});
+
+/* ============ QUOTES + PERSONAL ============ */
+const PEOPLE={
+"Warren Buffett":"American investor and chairman of Berkshire Hathaway, regarded as one of the most successful investors of all time. Known as the 'Oracle of Omaha' for his disciplined, long-term value-investing approach.",
+"Charlie Munger":"American investor and longtime vice chairman of Berkshire Hathaway, and Warren Buffett's closest business partner. Famous for his emphasis on mental models, rationality, and lifelong learning.",
+"Steve Jobs":"Co-founder and longtime leader of Apple, and a driving force behind the Macintosh, iPod, iPhone, and iPad. He also co-founded Pixar and reshaped personal computing, music, and mobile.",
+"Bill Gates":"Co-founder of Microsoft, which made him one of the defining figures of the personal-computer era. He later became one of the world's most prominent philanthropists through the Gates Foundation.",
+"Jeff Bezos":"Founder of Amazon, which he built from an online bookstore into one of the largest companies in the world. He also founded the spaceflight company Blue Origin.",
+"Elon Musk":"Entrepreneur behind Tesla and SpaceX, and a co-founder of PayPal. Known for pursuing audacious goals in electric vehicles, reusable rockets, and other technologies.",
+"Mark Cuban":"American entrepreneur and investor who sold Broadcast.com to Yahoo near the peak of the dot-com era. He became widely known as an owner of the Dallas Mavericks and an investor on Shark Tank.",
+"Peter Thiel":"Co-founder of PayPal and Palantir, and an early investor in Facebook. A prominent venture capitalist and author of the startup book Zero to One.",
+"Reid Hoffman":"Co-founder of LinkedIn and an early executive at PayPal. A well-known venture capitalist and author on entrepreneurship and scaling startups.",
+"Ray Dalio":"Founder of Bridgewater Associates, one of the world's largest hedge funds. Known for his principles-based approach to investing and decision-making.",
+"Henry Ford":"Founder of the Ford Motor Company and pioneer of the moving assembly line, which made automobiles affordable for the masses. A central figure in modern mass production.",
+"Andrew Carnegie":"Scottish-American industrialist who led the expansion of the American steel industry in the late 1800s. After selling his company, he became one of history's great philanthropists.",
+"John D. Rockefeller":"American business magnate who founded Standard Oil and dominated the early petroleum industry. He became one of the wealthiest figures in history and a major philanthropist.",
+"Sam Walton":"Founder of Walmart and Sam's Club, who built the world's largest retailer from a single discount store. Known for relentless focus on low prices and the customer.",
+"Walt Disney":"Co-founder of The Walt Disney Company and a pioneer of animation and theme parks. He created iconic characters and built an entertainment empire.",
+"Richard Branson":"British entrepreneur who founded the Virgin Group, spanning music, airlines, telecoms, and space travel. Known for his bold, adventurous approach to business.",
+"Jack Welch":"American executive who led General Electric as chairman and CEO for two decades, dramatically growing its value. Influential and often controversial for his management style.",
+"Peter Drucker":"Austrian-American writer and consultant widely called the father of modern management. His books shaped how organizations think about strategy, leadership, and effectiveness.",
+"Howard Schultz":"Businessman who built Starbucks into a global coffee company as its longtime chairman and CEO. Known for emphasizing company culture and employee benefits.",
+"Phil Knight":"Co-founder of Nike, which he grew from importing running shoes into one of the world's most recognizable brands. Author of the memoir Shoe Dog.",
+"Ben Horowitz":"Entrepreneur and co-founder of the venture firm Andreessen Horowitz. A former software CEO and author of The Hard Thing About Hard Things.",
+"Marc Andreessen":"Co-creator of the Netscape web browser and co-founder of the venture firm Andreessen Horowitz. A leading voice on software and technology investing.",
+"Paul Graham":"Programmer and essayist who co-founded the startup accelerator Y Combinator, which backed companies like Airbnb, Stripe, and Dropbox. His essays are widely read by founders.",
+"Naval Ravikant":"Entrepreneur and angel investor who co-founded AngelList. Known for his widely shared ideas on wealth creation, leverage, and clear thinking.",
+"Tony Hsieh":"Entrepreneur who led the online shoe retailer Zappos, famous for its customer-service-driven culture. He earlier sold his company LinkExchange to Microsoft.",
+"Satya Nadella":"Technology executive who became CEO of Microsoft, leading its shift to cloud computing and a growth mindset culture. Credited with revitalizing the company.",
+"Tim Cook":"Technology executive who became CEO of Apple after Steve Jobs, known for operational excellence and steady leadership. He oversaw Apple's rise to record scale.",
+"Sheryl Sandberg":"Technology executive who served as chief operating officer of Facebook and earlier helped build Google's ad business. Author of the book Lean In.",
+"Eric Schmidt":"Software engineer and executive who served as CEO and executive chairman of Google, helping scale it into a global company.",
+"Indra Nooyi":"Business executive who served as chairman and CEO of PepsiCo, one of the few women to lead a major global corporation. Known for long-term strategic thinking.",
+"Oprah Winfrey":"Media executive, talk-show host, and producer who built a multimedia business empire. One of the most influential figures in entertainment and one of its wealthiest self-made figures.",
+"Sara Blakely":"Entrepreneur who founded the shapewear company Spanx with a few thousand dollars, becoming one of the youngest self-made female billionaires. Known for grassroots, bootstrapped growth.",
+"Mary Kay Ash":"Businesswoman who founded Mary Kay Cosmetics, building a direct-sales company that empowered women entrepreneurs. A pioneering figure in incentive-based sales.",
+"Estee Lauder":"Cosmetics entrepreneur who co-founded the beauty company that bears her name, growing it into a global luxury brand. A pioneer of modern cosmetics marketing.",
+"Coco Chanel":"French fashion designer and founder of the Chanel brand, who revolutionized women's style in the 20th century. A defining figure in luxury fashion and entrepreneurship.",
+"Jack Ma":"Chinese entrepreneur who co-founded Alibaba, one of the world's largest e-commerce companies. Known for his persistence after many early rejections and failures.",
+"Carlos Slim":"Mexican business magnate with major holdings in telecommunications and many other industries. For years he ranked among the wealthiest people in the world.",
+"Soichiro Honda":"Japanese engineer and industrialist who founded Honda, turning a small motor workshop into a global automobile and motorcycle maker. Known for embracing failure as part of innovation.",
+"Akio Morita":"Co-founder of Sony, which pioneered consumer electronics like the transistor radio and the Walkman. A key figure in postwar Japanese industry.",
+"Thomas Edison":"American inventor and businessman who developed the practical light bulb, the phonograph, and much more. He founded companies that became General Electric and held over a thousand patents.",
+"Benjamin Franklin":"American polymath, writer, and one of the founding figures of the United States. A successful printer and businessman as well as a scientist and statesman.",
+"J.P. Morgan":"American financier and banker who dominated corporate finance in the late 1800s and early 1900s. He helped consolidate major industries and stabilize markets.",
+"George Soros":"Hungarian-American investor who founded the Quantum Fund and became famous for large, high-conviction macro bets. Also a major philanthropist.",
+"Benjamin Graham":"British-American investor and professor known as the father of value investing. Author of the foundational books Security Analysis and The Intelligent Investor, and a mentor to Warren Buffett.",
+"John Bogle":"Founder of Vanguard and creator of the first index mutual fund for individual investors. A champion of low-cost, long-term investing.",
+"Jim Rohn":"American entrepreneur and motivational speaker who influenced a generation of personal-development teachers. Known for concise lessons on discipline and self-improvement.",
+"Zig Ziglar":"American author and motivational speaker focused on sales and personal development. He wrote many best-selling books on attitude and achievement.",
+"Dale Carnegie":"American writer and lecturer best known for the book How to Win Friends and Influence People. A pioneer of self-improvement and communication training.",
+"Napoleon Hill":"American author of the classic success book Think and Grow Rich. He studied the habits of wealthy individuals and popularized principles of achievement.",
+"Robert Kiyosaki":"American author and investor best known for the personal-finance book Rich Dad Poor Dad. A widely read voice on financial education and assets.",
+"Seth Godin":"American author and former dot-com executive known for influential books on marketing, leadership, and creative work. A pioneer of permission-based marketing.",
+"Simon Sinek":"British-American author and speaker known for the idea of starting with 'why' and for writing on leadership and trust. Author of Start With Why and Leaders Eat Last.",
+"Gary Vaynerchuk":"Entrepreneur who grew his family's wine business through early internet video, then built the agency VaynerMedia. A prominent voice on social media and marketing.",
+"Tim Ferriss":"Author and angel investor known for The 4-Hour Workweek and his interviews with high performers. A widely followed voice on productivity and self-experimentation.",
+"Jim Collins":"American researcher and author of business books including Good to Great and Built to Last. Known for studying what makes companies endure and excel.",
+"Clayton Christensen":"Harvard Business School professor who developed the theory of disruptive innovation. Author of The Innovator's Dilemma.",
+"W. Edwards Deming":"American engineer and statistician who pioneered modern quality management. His ideas profoundly influenced manufacturing, especially in postwar Japan.",
+"David Ogilvy":"British advertising executive often called the father of modern advertising. He founded the agency Ogilvy & Mather and shaped how brands communicate.",
+"Lee Iacocca":"American auto executive who helped develop the Ford Mustang and later led Chrysler back from near-bankruptcy. A celebrated turnaround leader.",
+"Herb Kelleher":"Co-founder and longtime leader of Southwest Airlines, known for building a famously strong, people-first company culture. A pioneer of low-cost air travel.",
+"Reed Hastings":"Entrepreneur who co-founded Netflix and built it from a DVD-rental service into a global streaming company. Known for an unusual, high-performance company culture.",
+"Vince Lombardi":"American football coach widely admired for his leadership and discipline, whose principles are often applied in business. He led the Green Bay Packers to multiple championships.",
+"Aristotle Onassis":"Greek shipping magnate who built one of the world's largest privately owned fleets. One of the wealthiest and most famous businessmen of his era.",
+"Conrad Hilton":"American hotelier who founded the Hilton Hotels chain, building it into a global hospitality brand. A pioneer of the modern hotel business.",
+"Ray Kroc":"Businessman who built McDonald's into a global fast-food empire after acquiring it from the McDonald brothers. A pioneer of franchising and standardization.",
+"Barbara Corcoran":"American businesswoman who built a leading New York real estate brokerage and later became an investor on Shark Tank. Known for scrappy, sales-driven growth.",
+"Larry Page":"Computer scientist who co-founded Google with Sergey Brin and served as CEO of its parent company, Alphabet. A central figure in the rise of internet search."
+};
+const QUOTES=[
+["Price is what you pay; value is what you get.","Warren Buffett"],
+["Risk comes from not knowing what you are doing.","Warren Buffett"],
+["Be fearful when others are greedy, and greedy when others are fearful.","Warren Buffett"],
+["It takes 20 years to build a reputation and five minutes to ruin it.","Warren Buffett"],
+["Someone is sitting in the shade today because someone planted a tree a long time ago.","Warren Buffett"],
+["Our favorite holding period is forever.","Warren Buffett"],
+["Never invest in a business you cannot understand.","Warren Buffett"],
+["The most important quality for an investor is temperament, not intellect.","Warren Buffett"],
+["The big money is not in the buying and selling, but in the waiting.","Charlie Munger"],
+["Spend each day trying to be a little wiser than you were when you woke up.","Charlie Munger"],
+["Knowing what you don't know is more useful than being brilliant.","Charlie Munger"],
+["The best thing a human being can do is to help another human being know more.","Charlie Munger"],
+["Innovation distinguishes between a leader and a follower.","Steve Jobs"],
+["The only way to do great work is to love what you do.","Steve Jobs"],
+["Design is not just what it looks like and feels like. Design is how it works.","Steve Jobs"],
+["Quality is more important than quantity. One home run is much better than two doubles.","Steve Jobs"],
+["Your time is limited, so don't waste it living someone else's life.","Steve Jobs"],
+["Your most unhappy customers are your greatest source of learning.","Bill Gates"],
+["Success is a lousy teacher. It seduces smart people into thinking they can't lose.","Bill Gates"],
+["It's fine to celebrate success, but it is more important to heed the lessons of failure.","Bill Gates"],
+["Patience is a key element of success.","Bill Gates"],
+["Your brand is what other people say about you when you're not in the room.","Jeff Bezos"],
+["We are stubborn on vision. We are flexible on details.","Jeff Bezos"],
+["If you double the number of experiments you do per year, you double your inventiveness.","Jeff Bezos"],
+["In the end, we are our choices.","Jeff Bezos"],
+["What's dangerous is not to evolve.","Jeff Bezos"],
+["When something is important enough, you do it even if the odds are not in your favor.","Elon Musk"],
+["Persistence is very important. You should not give up unless you are forced to give up.","Elon Musk"],
+["I think it's possible for ordinary people to choose to be extraordinary.","Elon Musk"],
+["Work like there is someone working 24 hours a day to take it away from you.","Mark Cuban"],
+["It doesn't matter how many times you fail. You only have to be right once.","Mark Cuban"],
+["Sweat equity is the most valuable equity there is.","Mark Cuban"],
+["Competition is for losers.","Peter Thiel"],
+["The most contrarian thing of all is not to oppose the crowd but to think for yourself.","Peter Thiel"],
+["An entrepreneur is someone who jumps off a cliff and builds a plane on the way down.","Reid Hoffman"],
+["If you are not embarrassed by the first version of your product, you've launched too late.","Reid Hoffman"],
+["Pain plus reflection equals progress.","Ray Dalio"],
+["He who lives by the crystal ball will eat shattered glass.","Ray Dalio"],
+["Whether you think you can, or you think you can't, you're right.","Henry Ford"],
+["Failure is simply the opportunity to begin again, this time more intelligently.","Henry Ford"],
+["Coming together is a beginning; keeping together is progress; working together is success.","Henry Ford"],
+["Quality means doing it right when no one is looking.","Henry Ford"],
+["Teamwork is the ability to work together toward a common vision.","Andrew Carnegie"],
+["People who are unable to motivate themselves must be content with mediocrity.","Andrew Carnegie"],
+["Don't be afraid to give up the good to go for the great.","John D. Rockefeller"],
+["The secret to success is to do the common things uncommonly well.","John D. Rockefeller"],
+["I would rather earn 1% off 100 people's efforts than 100% of my own efforts.","John D. Rockefeller"],
+["High expectations are the key to everything.","Sam Walton"],
+["There is only one boss. The customer.","Sam Walton"],
+["Capital isn't scarce; vision is.","Sam Walton"],
+["The way to get started is to quit talking and begin doing.","Walt Disney"],
+["All our dreams can come true, if we have the courage to pursue them.","Walt Disney"],
+["Business opportunities are like buses; there's always another one coming.","Richard Branson"],
+["If your dreams don't scare you, they are too small.","Richard Branson"],
+["Train people well enough so they can leave; treat them well enough so they don't want to.","Richard Branson"],
+["Change before you have to.","Jack Welch"],
+["Control your own destiny or someone else will.","Jack Welch"],
+["An organization's ability to learn, and translate that into action, is the ultimate advantage.","Jack Welch"],
+["What gets measured gets managed.","Peter Drucker"],
+["The most important thing in communication is hearing what isn't said.","Peter Drucker"],
+["Efficiency is doing things right; effectiveness is doing the right things.","Peter Drucker"],
+["The best way to predict the future is to create it.","Peter Drucker"],
+["Success is best when it's shared.","Howard Schultz"],
+["When you're surrounded by people who share a purpose, anything is possible.","Howard Schultz"],
+["The cowards never started and the weak died along the way. That leaves us.","Phil Knight"],
+["The hard thing is laying people off when you miss the goal you set.","Ben Horowitz"],
+["Take care of the people, the products, and the profits, in that order.","Ben Horowitz"],
+["Software is eating the world.","Marc Andreessen"],
+["The world is a very malleable place.","Marc Andreessen"],
+["Make something people want.","Paul Graham"],
+["The most dangerous way to lose time is to spend it doing fake work.","Paul Graham"],
+["Seek wealth, not money or status.","Naval Ravikant"],
+["Play long-term games with long-term people.","Naval Ravikant"],
+["Earn with your mind, not your time.","Naval Ravikant"],
+["You're not going to get rich renting out your time.","Naval Ravikant"],
+["Chase the vision, not the money; the money will end up following you.","Tony Hsieh"],
+["Our industry does not respect tradition; it only respects innovation.","Satya Nadella"],
+["Don't be a know-it-all; be a learn-it-all.","Satya Nadella"],
+["Let your joy be in your journey, not in some distant goal.","Tim Cook"],
+["Done is better than perfect.","Sheryl Sandberg"],
+["Leadership is about making others better as a result of your presence.","Sheryl Sandberg"],
+["If you're offered a seat on a rocket ship, don't ask what seat. Just get on.","Eric Schmidt"],
+["Just because you are CEO, don't think you have landed. You must keep learning.","Indra Nooyi"],
+["Do what you have to do until you can do what you want to do.","Oprah Winfrey"],
+["The biggest adventure you can take is to live the life of your dreams.","Oprah Winfrey"],
+["Don't be intimidated by what you don't know. That can be your greatest strength.","Sara Blakely"],
+["Embrace what you don't know; it can become your greatest asset.","Sara Blakely"],
+["Don't limit yourself. Many people limit themselves to what they think they can do.","Mary Kay Ash"],
+["A mediocre idea that generates enthusiasm will go further than a great idea that inspires no one.","Mary Kay Ash"],
+["I never dreamed about success. I worked for it.","Estee Lauder"],
+["In order to be irreplaceable, one must always be different.","Coco Chanel"],
+["The most courageous act is still to think for yourself. Aloud.","Coco Chanel"],
+["Today is hard, tomorrow will be worse, but the day after tomorrow will be sunshine.","Jack Ma"],
+["If you don't give up, you still have a chance.","Jack Ma"],
+["Once in your life, try something. Work hard at something.","Jack Ma"],
+["When there is a crisis, that is when some get out and we are interested in getting in.","Carlos Slim"],
+["Success is 99 percent failure.","Soichiro Honda"],
+["Success can be achieved only through repeated failure and introspection.","Soichiro Honda"],
+["Curiosity is the key to creativity.","Akio Morita"],
+["Genius is one percent inspiration and ninety-nine percent perspiration.","Thomas Edison"],
+["I have not failed. I've just found 10,000 ways that won't work.","Thomas Edison"],
+["Our greatest weakness lies in giving up. Always try just one more time.","Thomas Edison"],
+["An investment in knowledge pays the best interest.","Benjamin Franklin"],
+["By failing to prepare, you are preparing to fail.","Benjamin Franklin"],
+["Energy and persistence conquer all things.","Benjamin Franklin"],
+["Go as far as you can see; when you get there, you'll be able to see further.","J.P. Morgan"],
+["It's not whether you're right or wrong, but how much you make when right and lose when wrong.","George Soros"],
+["Markets are constantly in a state of uncertainty and flux.","George Soros"],
+["The investor's chief problem, and even his worst enemy, is likely to be himself.","Benjamin Graham"],
+["In the short run the market is a voting machine; in the long run it is a weighing machine.","Benjamin Graham"],
+["Don't look for the needle in the haystack. Just buy the haystack.","John Bogle"],
+["Time is your friend; impulse is your enemy.","John Bogle"],
+["Either you run the day or the day runs you.","Jim Rohn"],
+["Success is nothing more than a few simple disciplines, practiced every day.","Jim Rohn"],
+["Don't wish it were easier; wish you were better.","Jim Rohn"],
+["Discipline is the bridge between goals and accomplishment.","Jim Rohn"],
+["You don't have to be great to start, but you have to start to be great.","Zig Ziglar"],
+["Your attitude, not your aptitude, will determine your altitude.","Zig Ziglar"],
+["Develop success from failures. Discouragement and failure are two surest stepping stones to success.","Dale Carnegie"],
+["Most important things have been accomplished by people who kept trying when there seemed no hope.","Dale Carnegie"],
+["Whatever the mind can conceive and believe, it can achieve.","Napoleon Hill"],
+["The starting point of all achievement is desire.","Napoleon Hill"],
+["Patience, persistence and perspiration make an unbeatable combination for success.","Napoleon Hill"],
+["It's not how much money you make, but how much money you keep.","Robert Kiyosaki"],
+["The single most powerful asset we all have is our mind.","Robert Kiyosaki"],
+["Don't find customers for your products; find products for your customers.","Seth Godin"],
+["Set up a life you don't need to escape from.","Seth Godin"],
+["People don't buy what you do; they buy why you do it.","Simon Sinek"],
+["Working hard for something we love is called passion.","Simon Sinek"],
+["Skills are cheap. Passion is priceless.","Gary Vaynerchuk"],
+["Ideas are worthless until you execute them.","Gary Vaynerchuk"],
+["Focus on being productive instead of busy.","Tim Ferriss"],
+["What we fear doing most is usually what we most need to do.","Tim Ferriss"],
+["Good is the enemy of great.","Jim Collins"],
+["Great vision without great people is irrelevant.","Jim Collins"],
+["It's easier to hold to your principles 100 percent of the time than 98 percent of the time.","Clayton Christensen"],
+["In God we trust; all others must bring data.","W. Edwards Deming"],
+["It is not enough to do your best; you must know what to do, and then do your best.","W. Edwards Deming"],
+["The consumer is not a moron; she is your wife.","David Ogilvy"],
+["It is useless to be a creative thinker unless you can also sell what you create.","David Ogilvy"],
+["The discipline of writing something down is the first step toward making it happen.","Lee Iacocca"],
+["In times of stress, it's always best to plow your energy into something positive.","Lee Iacocca"],
+["The business of business is people.","Herb Kelleher"],
+["We have a strategic plan. It's called doing things.","Herb Kelleher"],
+["Do not tolerate brilliant jerks. The cost to teamwork is too high.","Reed Hastings"],
+["The price of success is hard work and dedication to the job at hand.","Vince Lombardi"],
+["Winners never quit and quitters never win.","Vince Lombardi"],
+["Perfection is not attainable, but if we chase perfection we can catch excellence.","Vince Lombardi"],
+["The difference between success and others is not strength or knowledge, but will.","Vince Lombardi"],
+["The secret of business is to know something that nobody else knows.","Aristotle Onassis"],
+["Success seems to be connected with action. Successful people keep moving.","Conrad Hilton"],
+["Luck is a dividend of sweat. The more you sweat, the luckier you get.","Ray Kroc"],
+["If you're not a risk taker, you should get out of business.","Ray Kroc"],
+["The difference between successful people and others is how long they feel sorry for themselves.","Barbara Corcoran"],
+["Always deliver more than expected.","Larry Page"],
+["If you're changing the world, you're working on important things.","Larry Page"]
+];
+let QORDER=[];
+function buildQuoteOrder(){
+  const groups={},order=[];
+  QUOTES.forEach((q,i)=>{const a=q[1];if(!groups[a]){groups[a]=[];order.push(a);}groups[a].push(i);});
+  const remaining=order.map(a=>({a:a,items:groups[a].slice()}));
+  const res=[];let last=null;
+  while(remaining.some(g=>g.items.length)){
+    const liveCount=remaining.filter(g=>g.items.length).length;let pick=null;
+    for(const g of remaining){if(!g.items.length)continue;if(g.a===last&&liveCount>1)continue;if(!pick||g.items.length>pick.items.length)pick=g;}
+    if(!pick)pick=remaining.find(g=>g.items.length);
+    res.push(pick.items.shift());last=pick.a;
+  }
+  QORDER=res;
+}
+function dayIndex(){return Math.floor(Date.parse(todayKey())/86400000);}
+function dailyQuote(){if(!QORDER.length)buildQuoteOrder();const i=QORDER[((dayIndex()%QORDER.length)+QORDER.length)%QORDER.length];return QUOTES[i];}
+function renderTodayQuote(){
+  const q=dailyQuote();if(!q)return;
+  document.getElementById("qText").textContent="\u201C"+q[0]+"\u201D";
+  const who=document.getElementById("qWho");who.textContent=q[1];who.dataset.person=q[1];
+  who.onmouseenter=()=>showBio(who,q[1]);who.onmouseleave=hideBio;who.onclick=(e)=>{e.stopPropagation();showBio(who,q[1],true);};
+  const fav=document.getElementById("qfav");const sv=isSaved(q[0],q[1]);fav.classList.toggle("on",sv);fav.textContent=sv?"\u2605":"\u2606";
+}
+let bioT;
+function showBio(el,name,sticky){const tip=document.getElementById("bioTip");const bio=PEOPLE[name]||"A notable figure in business and investing.";
+  tip.innerHTML="<b>"+esc(name)+"</b>"+esc(bio);const r=el.getBoundingClientRect();
+  tip.style.left=Math.min(window.innerWidth-300,Math.max(10,r.left))+"px";tip.style.top=(r.bottom+8)+"px";tip.classList.add("show");
+  if(sticky){clearTimeout(bioT);bioT=setTimeout(hideBio,4500);}}
+function hideBio(){const t=document.getElementById("bioTip");if(t)t.classList.remove("show");}
+function isSaved(text,who){return (D.saved||[]).some(s=>s.text===text&&s.who===who);}
+function toggleSaveDaily(){const q=dailyQuote();toggleSave(q[0],q[1]);renderTodayQuote();}
+function toggleSave(text,who){D.saved=D.saved||[];const i=D.saved.findIndex(s=>s.text===text&&s.who===who);
+  if(i>=0){D.saved.splice(i,1);toast("Removed from saved");}else{D.saved.push({text:text,who:who,ts:Date.now()});toast("Saved to Personal");}
+  save();renderPersonal();}
+function fmtTS(ts){const d=new Date(ts);return d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})+" \u00B7 "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});}
+function addNote(){const ta=document.getElementById("noteInput");const v=ta.value.trim();if(!v)return;D.notes=D.notes||[];D.notes.push({id:uid(),text:v,ts:Date.now()});ta.value="";save();renderPersonal();toast("Note added");}
+function delNote(id){if(!confirm("Delete this note?"))return;D.notes=(D.notes||[]).filter(n=>n.id!==id);save();renderPersonal();}
+function renderPersonal(){
+  const nl=document.getElementById("notesList");
+  if(nl){nl.innerHTML="";const notes=[...(D.notes||[])].sort((a,b)=>b.ts-a.ts);
+    if(!notes.length)nl.innerHTML='<div class="empty">No notes yet. Write your first one above.</div>';
+    notes.forEach(n=>{const el=document.createElement("div");el.className="pnote";
+      el.innerHTML='<div class="ntime">'+fmtTS(n.ts)+'<button class="icon-btn del" style="width:28px;height:28px;font-size:13px" onclick="delNote(\''+n.id+'\')">\u2715</button></div><div class="ntext">'+esc(n.text)+'</div>';nl.appendChild(el);});}
+  const sl=document.getElementById("savedList");
+  if(sl){sl.innerHTML="";const sv=[...(D.saved||[])].sort((a,b)=>b.ts-a.ts);
+    if(!sv.length)sl.innerHTML='<div class="empty">No saved quotes yet. Tap the star on the daily quote.</div>';
+    sv.forEach(s=>{const el=document.createElement("div");el.className="sq";
+      el.innerHTML='<div class="sqt">\u201C'+esc(s.text)+'\u201D</div><div class="sqb"><span>\u2014 <span class="who-link">'+esc(s.who)+'</span></span><button class="icon-btn del" style="width:30px;height:30px;font-size:14px;color:var(--gold)" title="Unsave">\u2605</button></div>';
+      const wl=el.querySelector(".who-link");wl.onmouseenter=()=>showBio(wl,s.who);wl.onmouseleave=hideBio;wl.onclick=(e)=>{e.stopPropagation();showBio(wl,s.who,true);};
+      el.querySelector(".icon-btn").onclick=()=>toggleSave(s.text,s.who);sl.appendChild(el);});}
+}
+document.addEventListener("click",hideBio);
+
+/* ============ CLOUD SYNC (GitHub) ============ */
+const GHKEY="forge_gh";
+let GH=loadGH();
+let ghT;
+function loadGH(){try{const r=localStorage.getItem(GHKEY);if(r)return Object.assign({token:"",owner:"ScottTheGoat",repo:"TheForge",branch:"main",path:"forge-data.json",sha:null,last:0},JSON.parse(r));}catch(e){}return {token:"",owner:"ScottTheGoat",repo:"TheForge",branch:"main",path:"forge-data.json",sha:null,last:0};}
+function saveGH(){try{localStorage.setItem(GHKEY,JSON.stringify(GH));}catch(e){}}
+function gv(id){const e=document.getElementById(id);return e?e.value.trim():"";}
+function saveGHFields(){GH.owner=gv("ghOwner")||"ScottTheGoat";GH.repo=gv("ghRepo")||"TheForge";GH.branch=gv("ghBranch")||"main";GH.path=gv("ghPath")||"forge-data.json";GH.token=gv("ghToken");saveGH();}
+function b64enc(str){return btoa(unescape(encodeURIComponent(str)));}
+function b64dec(str){return decodeURIComponent(escape(atob(str)));}
+function ghHeaders(){return {"Authorization":"Bearer "+GH.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};}
+function ghURL(){return "https://api.github.com/repos/"+GH.owner+"/"+GH.repo+"/contents/"+encodeURIComponent(GH.path).replace(/%2F/g,"/");}
+function nowHM(){return new Date().toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});}
+function setSyncStatus(t){const e=document.getElementById("syncStatus");if(e)e.textContent=t;}
+function scheduleGhPush(){if(!GH.token)return;clearTimeout(ghT);ghT=setTimeout(()=>{ghPush(true);},2500);}
+function applyRemote(obj){D=obj;D.settings=D.settings||{mult:12.5,stake:25,expense:4555.6};D.saved=D.saved||[];D.notes=D.notes||[];D.snapshots=D.snapshots||[];D.log=D.log||{};D.tasks=D.tasks||[];try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+async function ghPull(silent){
+  if(!GH.token||!GH.owner||!GH.repo){if(!silent){toast("Add your GitHub details first");setSyncStatus("Missing details");}return;}
+  setSyncStatus("Pulling\u2026");
+  try{
+    const r=await fetch(ghURL()+"?ref="+encodeURIComponent(GH.branch||"main")+"&t="+Date.now(),{headers:ghHeaders(),cache:"no-store"});
+    if(r.status===404){setSyncStatus("No cloud file yet \u2014 tap Push to create it");GH.sha=null;saveGH();return;}
+    if(r.status===401||r.status===403){setSyncStatus("Token rejected ("+r.status+") \u2014 check token & repo access");return;}
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const j=await r.json();GH.sha=j.sha;saveGH();
+    const remote=JSON.parse(b64dec((j.content||"").replace(/\s/g,"")));
+    const lu=D.updatedAt||0,ru=remote.updatedAt||0;
+    if(ru>=lu){applyRemote(remote);refreshAll();setSyncStatus("Synced "+nowHM());if(!silent)toast("Pulled latest from cloud");}
+    else{setSyncStatus("Local is newer \u2014 pushing\u2026");ghPush();}
+  }catch(e){setSyncStatus("Pull failed: "+(e.message||e));}
+}
+async function ghPush(silent){
+  if(!GH.token||!GH.owner||!GH.repo){if(!silent){toast("Add your GitHub details first");setSyncStatus("Missing details");}return;}
+  setSyncStatus("Pushing\u2026");
+  try{
+    const mk=()=>{const b={message:"forge sync "+new Date().toISOString(),content:b64enc(JSON.stringify(D)),branch:GH.branch||"main"};if(GH.sha)b.sha=GH.sha;return b;};
+    let r=await fetch(ghURL(),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},ghHeaders()),body:JSON.stringify(mk())});
+    if(r.status===409||r.status===422){
+      const g=await fetch(ghURL()+"?ref="+encodeURIComponent(GH.branch||"main")+"&t="+Date.now(),{headers:ghHeaders(),cache:"no-store"});
+      if(g.ok){const gj=await g.json();GH.sha=gj.sha;saveGH();}
+      r=await fetch(ghURL(),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},ghHeaders()),body:JSON.stringify(mk())});
+    }
+    if(r.status===401||r.status===403){setSyncStatus("Token rejected ("+r.status+") \u2014 check token & repo access");return;}
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const j=await r.json();GH.sha=(j.content&&j.content.sha)?j.content.sha:GH.sha;GH.last=Date.now();saveGH();
+    setSyncStatus("Synced "+nowHM());if(!silent)toast("Pushed to cloud");
+  }catch(e){setSyncStatus("Push failed: "+(e.message||e));}
+}
+
+/* ============ 3D CHARACTER ============ */
+let renderer,scene,camera,turntable,figureGroup,envGroup,glowSprite,auraLight,chestMesh;
+let charReady=false,charActive=false,dragging=false,lastX=0,rotVel=0,embers=[],burstEmbers=[],braziers=[];
+let lastPL=-1,lastWT=-1,charInit=false,celebrationE=0,nextGust=0,nightMode=false,flexPulse=0,baseGlow=0,baseAura=0;
+let pDownX=0,pDownY=0,pMoved=false;
+const TAPLINES=["Comfort is expensive.","Built, not bought.","The standard is the standard.","Discipline outlives motivation.","Earn the mirror.","Quiet work. Loud results.","No one is coming. Good.","Compounding works on you too.","Sharpen, don't soften.","The work is the reward."];
+
+function smat(color,opts){return new THREE.MeshStandardMaterial(Object.assign({color:color,roughness:.72,metalness:.06},opts||{}));}
+const SKIN=()=>smat(0xC79A6E,{roughness:.78});
+const HAIR=()=>smat(0x241a12,{roughness:.85});
+const EYE=()=>smat(0x3b2410,{roughness:.45});
+
+function initThree(){
+  if(charReady)return;
+  if(typeof THREE==="undefined"){document.getElementById("charFallback").style.display="flex";return;}
+  const canvas=document.getElementById("charCanvas");
+  renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x12100c,0.016);
+  camera=new THREE.PerspectiveCamera(42,1,0.1,100);camera.position.set(0,2.6,8.2);camera.lookAt(0,1.95,0);
+  const hr=new Date().getHours();nightMode=(hr>=20||hr<5);
+  scene.add(new THREE.AmbientLight(nightMode?0x303652:0x5a4d3a,nightMode?1.0:1.25));
+  const key=new THREE.DirectionalLight(nightMode?0xbcd0ff:0xffe2bf,nightMode?1.0:1.45);key.position.set(4,8,6);scene.add(key);
+  const fill=new THREE.DirectionalLight(0x6a7fa0,0.4);fill.position.set(-5,3,3);scene.add(fill);
+  const front=new THREE.DirectionalLight(0xfff2e6,0.55);front.position.set(0,3.5,9);scene.add(front);
+  turntable=new THREE.Group();scene.add(turntable);
+  auraLight=new THREE.PointLight(0xE8743B,0,14);auraLight.position.set(0,2.4,-0.6);turntable.add(auraLight);
+  const tex=glowTex();glowSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0xE8743B,transparent:true,opacity:0,depthWrite:false}));
+  glowSprite.scale.set(6.5,6.5,1);glowSprite.position.set(0,2,-0.7);turntable.add(glowSprite);
+  const c=canvas;
+  c.addEventListener("pointerdown",e=>{dragging=true;pMoved=false;lastX=e.clientX;pDownX=e.clientX;pDownY=e.clientY;c.setPointerCapture(e.pointerId);});
+  c.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-lastX;lastX=e.clientX;turntable.rotation.y+=dx*0.01;rotVel=dx*0.01;if(Math.hypot(e.clientX-pDownX,e.clientY-pDownY)>6)pMoved=true;});
+  c.addEventListener("pointerup",e=>{dragging=false;if(!pMoved)onTapCharacter();});
+  c.addEventListener("pointercancel",()=>{dragging=false;});
+  window.addEventListener("resize",resizeChar);
+  charReady=true;animate();
+}
+function glowTex(){const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");
+  const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.4,"rgba(255,180,120,.6)");g.addColorStop(1,"rgba(255,140,80,0)");
+  x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);}
+function resizeChar(){if(!charReady)return;const canvas=document.getElementById("charCanvas");const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+function disposeGroup(g){if(!g)return;g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}});turntable.remove(g);}
+
+function physiqueLevel(){const pd=totalPerfectDays();let lvl=0;for(let i=0;i<PHYS.length;i++)if(pd>=PHYS[i].at)lvl=i;return lvl;}
+function auraLevel(){const st=streakEndingToday();let lvl=0;for(let i=0;i<AURA.length;i++)if(st>=AURA[i])lvl=i;return lvl;}
+
+function bone(x1,y1,x2,y2,z,rTop,rBot,mat,seg){const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||0.01;
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBot,len,seg||12),mat);m.position.set((x1+x2)/2,(y1+y2)/2,z);m.rotation.z=Math.atan2(-dx,dy);return m;}
+function joint(x,y,z,r,mat){const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,12),mat);m.position.set(x,y,z);return m;}
+
+const P={shoulderX:[0.42,0.46,0.52,0.58,0.64],chestR:[0.40,0.44,0.49,0.54,0.59],waistR:[0.32,0.335,0.35,0.37,0.39],
+  armR:[0.115,0.13,0.145,0.16,0.175],thighR:[0.155,0.17,0.185,0.20,0.215],shinR:[0.115,0.125,0.135,0.145,0.155],
+  leanY:[-0.03,-0.01,0.0,0.02,0.03],leanZ:[0.07,0.035,0.0,-0.02,-0.04]};
+
+function buildFigure(pl,wt,al){
+  const g=new THREE.Group();
+  const bw=1.0+pl*0.17;
+  const limbT=0.26+pl*0.022;
+  const flat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,flatShading:true},o||{}));
+  const skin=flat(0xC79A6E,{roughness:.8});
+  const hair=flat(0x241a12,{roughness:.9});
+  const eyeM=flat(0x3b2410,{roughness:.5});
+  const shirtCols=[0x3a3a3a,0x39352f,0x322a20,0x2d2417,0x3b2912];
+  const shirt=flat(shirtCols[pl]);
+  const pants=flat(0x201e19,{roughness:.9});
+  const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  for(const sx of [-1,1]){
+    const leg=box(0.34,1.45,0.36,pants);leg.position.set(sx*0.27,0.74,0);g.add(leg);
+    const foot=box(0.4,0.2,0.56,pants);foot.position.set(sx*0.27,0.1,0.12);g.add(foot);
+  }
+  const hips=box(0.92*bw,0.42,0.52,pants);hips.position.y=1.6;g.add(hips);
+  const torso=box(1.02*bw,1.15,0.56,shirt);torso.position.y=2.32;chestMesh=torso;g.add(torso);
+  const torsoHalf=0.51*bw;
+  for(const sx of [-1,1]){const cap=box(0.34,0.34,0.5,shirt);cap.position.set(sx*(torsoHalf+0.01),2.78,0);g.add(cap);}
+  const armX=torsoHalf+0.17;const tilt=0.05+pl*0.02;
+  for(const sx of [-1,1]){
+    const arm=box(limbT,1.2,limbT,skin);arm.position.set(sx*armX,2.12,0);arm.rotation.z=sx*tilt;g.add(arm);
+    const slv=box(limbT*1.14,0.42,limbT*1.14,shirt);slv.position.set(sx*armX,2.62,0);slv.rotation.z=sx*tilt;g.add(slv);
+    const hand=box(limbT*1.15,0.26,limbT*1.15,skin);hand.position.set(sx*(armX+Math.sin(tilt)*0.6),1.5,0);g.add(hand);
+  }
+  const neck=box(0.3,0.2,0.3,skin);neck.position.y=3.0;g.add(neck);
+  const head=box(0.74,0.8,0.7,skin);head.position.y=3.5;g.add(head);
+  for(const sx of [-1,1]){const eye=box(0.1,0.13,0.06,eyeM);eye.position.set(sx*0.16,3.48,0.36);g.add(eye);}
+  for(const sx of [-1,1]){const br=box(0.16,0.04,0.05,hair);br.position.set(sx*0.16,3.62,0.36);g.add(br);}
+  const top=box(0.8,0.2,0.78,hair);top.position.set(0,3.95,0);g.add(top);
+  const back=box(0.8,0.62,0.22,hair);back.position.set(0,3.62,-0.28);g.add(back);
+  const fringe=box(0.78,0.12,0.1,hair);fringe.position.set(0,3.82,0.34);g.add(fringe);
+  for(const sx of [-1,1]){const side=box(0.12,0.5,0.6,hair);side.position.set(sx*0.37,3.62,-0.06);g.add(side);}
+  addGear(g,pl,wt,al,{bw:bw,torsoHalf:torsoHalf,armX:armX,limbT:limbT});
+  return g;
+}
+
+function addGear(g,pl,wt,al,d){
+  const box=(w,h,d2,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d2),m);
+  const flat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,flatShading:true},o||{}));
+  const goldish=wt>=3;
+  const metal=(c)=>flat(c,{metalness:.7,roughness:.4});
+  const emat=(c)=>flat(c,{emissive:c,emissiveIntensity:.6,roughness:.4});
+  const front=0.28;
+  if(pl>=2){const tc=goldish?0xD9A441:0xE8743B;const belt=box(1.04*d.bw,0.13,0.58,emat(tc));belt.position.y=1.78;g.add(belt);}
+  if(wt>=1){for(const sx of [-1,1]){const b=box(0.44,0.46,0.62,flat(goldish?0x4a3a1c:0x2c2016,{roughness:.6,metalness:goldish?.4:.1}));b.position.set(sx*0.27,0.23,0.1);g.add(b);
+    if(goldish){const tr=box(0.46,0.07,0.64,emat(0xD9A441));tr.position.set(sx*0.27,0.42,0.1);g.add(tr);}}}
+  if(pl>=3){for(const sx of [-1,1]){const sg=box(0.4,0.55,0.42,metal(goldish?0x8a6a2a:0x4a4640));sg.position.set(sx*0.27,0.62,0.06);g.add(sg);}}
+  if(pl>=2){const cp=box(0.86*d.bw,0.92,0.1,flat(pl>=4?0x241a10:0x2a241c,{metalness:pl>=4?.5:.15,roughness:.6}));cp.position.set(0,2.4,front+0.02);g.add(cp);
+    if(pl>=4){const line=box(0.05,0.84,0.04,emat(0xE8743B));line.position.set(0,2.4,front+0.08);g.add(line);}}
+  if(al>=2||pl>=3){for(const sx of [-1,1]){const w=box(d.limbT*1.3,0.46,d.limbT*1.3,pl>=3?metal(goldish?0x8a6a2a:0x3a3630):flat(0x2a2018,{roughness:.7}));w.position.set(sx*(d.armX+0.005),1.74,0);g.add(w);}}
+  if(pl>=3&&wt>=1){for(const sx of [-1,1]){const pa=box(0.42,0.3,0.56,metal(goldish?0xC8962E:0x4a4640));pa.position.set(sx*(d.torsoHalf+0.02),2.9,0);g.add(pa);}}
+  if(wt>=2){const gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.08),emat(goldish?0xD9A441:0x7FD8E8));gem.position.set(0,1.78,front+0.05);g.add(gem);}
+  if(pl>=2&&wt>=2){const cloakCol=wt>=4?0x3a1414:(wt>=3?0x4a1518:0x40202a);
+    const cloak=box(1.05*d.bw,1.7,0.08,flat(cloakCol,{roughness:.92,emissive:0x140608,emissiveIntensity:.3}));cloak.position.set(0,2.05,-0.34);cloak.rotation.x=0.04;g.add(cloak);
+    const clasp=new THREE.Mesh(new THREE.OctahedronGeometry(0.07),emat(goldish?0xD9A441:0xE8743B));clasp.position.set(0,2.78,0.06);g.add(clasp);}
+  if(wt>=4&&pl>=3){const circ=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.035,8,20),metal(0xD9A441));circ.rotation.x=Math.PI/2;circ.position.y=3.78;g.add(circ);
+    if(wt>=5&&pl>=4){for(let i=0;i<5;i++){const a=(i/5)*Math.PI*2;const sp=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.18,6),metal(0xF0C24E));sp.position.set(Math.cos(a)*0.30,3.92,Math.sin(a)*0.30);g.add(sp);}}}
+}
+
+function buildEnv(tier,streak){
+  const g=new THREE.Group();
+  const platCol=tier>=4?0x5a4a26:(tier>=2?0x3a342a:0x2a2620);
+  const plat=new THREE.Mesh(new THREE.CylinderGeometry(2.0,2.15,0.3,40),smat(platCol,{roughness:.9,metalness:tier>=4?.45:.05,emissive:tier>=4?0x2a1e08:0x000000,emissiveIntensity:.4}));
+  plat.position.y=-0.02;g.add(plat);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.05,0.05,8,48),smat(tier>=4?0xD9A441:0xE8743B,{emissive:tier>=4?0xD9A441:0xE8743B,emissiveIntensity:.55,roughness:.4}));
+  ring.rotation.x=Math.PI/2;ring.position.y=0.12;g.add(ring);
+  if(tier>=1){const count=tier*5;const rad=4.7;
+    for(let i=0;i<count;i++){const a=(i/count)*Math.PI*2;const hMax=0.8+tier*0.9;const h=0.6+Math.abs(Math.sin(i*1.7))*hMax+tier*0.3;const wd=0.4+((i*53)%25)/100;
+      const t=new THREE.Mesh(new THREE.BoxGeometry(wd,h,wd),smat(tier>=4?0x4a3d1f:0x23262e,{roughness:.7,metalness:tier>=4?.5:.2,emissive:tier>=3?0x141008:0x000000}));
+      t.position.set(Math.cos(a)*rad,h/2-0.1,Math.sin(a)*rad);g.add(t);
+      if(tier>=3){const win=new THREE.Mesh(new THREE.BoxGeometry(wd*0.5,h*0.7,0.02),smat(0xE8743B,{emissive:0xE8743B,emissiveIntensity:.6}));win.position.set(Math.cos(a)*rad,h*0.45,Math.sin(a)*rad+wd*0.51*Math.sign(Math.sin(a)||1));win.lookAt(0,h*0.45,0);g.add(win);}}}
+  braziers=[];
+  const bn=streak>=21?4:(streak>=7?2:(streak>=3?1:0));
+  for(let i=0;i<bn;i++){const a=Math.PI*0.22+i*(Math.PI*1.6/Math.max(1,bn));const bx=Math.cos(a)*1.75,bz=Math.sin(a)*1.75;
+    const post=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.07,0.7,8),smat(0x2a241c,{roughness:.8}));post.position.set(bx,0.45,bz);g.add(post);
+    const bowl=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.1,0.12,10),smat(0x3a342a,{metalness:.4,roughness:.6}));bowl.position.set(bx,0.82,bz);g.add(bowl);
+    const flame=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.34,8),smat(0xE8743B,{emissive:0xF0945F,emissiveIntensity:1.1,roughness:.3}));flame.position.set(bx,1.02,bz);g.add(flame);braziers.push(flame);}
+  return g;
+}
+
+function updateCharacter(){
+  if(!charReady)return;
+  const pl=physiqueLevel(),al=auraLevel(),wt=wealthTier(currentNetWorth()),st=streakEndingToday();
+  disposeGroup(figureGroup);disposeGroup(envGroup);
+  figureGroup=buildFigure(pl,wt,al);turntable.add(figureGroup);
+  envGroup=buildEnv(wt,st);turntable.add(envGroup);
+  baseAura=al*0.7;baseGlow=Math.min(.7,al*0.2);
+  auraLight.intensity=baseAura;glowSprite.material.opacity=baseGlow;glowSprite.material.color.set(pl>=4?0xD9A441:0xE8743B);
+  embers.forEach(e=>turntable.remove(e));embers=[];
+  if(al>=3){for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(0.04,6,6),smat(0xE8743B,{emissive:0xE8743B,emissiveIntensity:1}));m.userData={a:Math.random()*6.28,sp:0.3+Math.random()*0.5,r:1.2+Math.random()*1.3,y:Math.random()*3};m.position.y=m.userData.y;turntable.add(m);embers.push(m);}}
+  document.getElementById("discStage").textContent=PHYS[pl].name;
+  const pd=totalPerfectDays();const nextP=PHYS[pl+1];
+  document.getElementById("discMeta").textContent=pd+" perfect days"+(nextP?(" · "+(nextP.at-pd)+" to "+nextP.name):" · max");
+  document.getElementById("discBar").style.width=(nextP?Math.min(100,(pd-PHYS[pl].at)/(nextP.at-PHYS[pl].at)*100):100)+"%";
+  const nw=currentNetWorth();const nextW=WEALTH[wt+1];
+  document.getElementById("wealthStage").textContent=WEALTH[wt].label;
+  document.getElementById("wealthMeta").textContent=fmtFull(nw)+(nextW?(" · "+fmt$(nextW.min-nw)+" to "+nextW.label):" · apex");
+  document.getElementById("wealthBar").style.width=(nextW?Math.min(100,(nw-WEALTH[wt].min)/(nextW.min-WEALTH[wt].min)*100):100)+"%";
+  if(charInit){if(pl>lastPL)celebrate("\u2692 Forged \u2014 "+PHYS[pl].name);if(wt>lastWT)celebrate("\u25C6 Wealth tier \u2014 "+WEALTH[wt].label);}
+  lastPL=pl;lastWT=wt;charInit=true;
+}
+
+function celebrate(msg){toast(msg);celebrationE=1;if(charReady&&charActive)spawnBurst(20);}
+function spawnBurst(n){for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(0.05,6,6),smat(0xE8743B,{emissive:0xF0945F,emissiveIntensity:1.3}));
+  const ang=Math.random()*6.28,sp=0.6+Math.random()*1.0;m.position.set(0,2.0,0);
+  m.userData={vx:Math.cos(ang)*sp,vy:1.5+Math.random()*2.4,vz:Math.sin(ang)*sp,life:1};turntable.add(m);burstEmbers.push(m);}}
+function onTapCharacter(){flexPulse=1;if(charReady&&charActive)spawnBurst(8);if(Math.random()<0.22)toast(TAPLINES[Math.floor(Math.random()*TAPLINES.length)]);}
+
+let tprev=0;
+function animate(t){
+  requestAnimationFrame(animate);
+  if(!charReady||!charActive)return;
+  const dt=Math.min(.05,(t-tprev)/1000||0);tprev=t;
+  if(nextGust===0)nextGust=t+30000;
+  if(!dragging){turntable.rotation.y+=0.0045+rotVel;rotVel*=0.92;if(Math.abs(rotVel)<0.0001)rotVel=0;}
+  if(figureGroup){figureGroup.position.y=Math.sin(t*0.0015)*0.03;const fp=1+flexPulse*0.06;figureGroup.scale.setScalar(fp);flexPulse*=0.9;if(flexPulse<0.001)flexPulse=0;}
+  if(chestMesh){const b=1+Math.sin(t*0.0022)*0.02;chestMesh.scale.set(b,1,b);}
+  if(glowSprite)glowSprite.material.opacity=Math.min(1,baseGlow+celebrationE*0.85);
+  if(auraLight)auraLight.intensity=baseAura+celebrationE*3.2;
+  if(celebrationE>0){celebrationE*=0.95;if(celebrationE<0.01)celebrationE=0;}
+  embers.forEach(e=>{e.userData.a+=dt*e.userData.sp;e.userData.y+=dt*0.4;if(e.userData.y>3.6)e.userData.y=0;
+    e.position.set(Math.cos(e.userData.a)*e.userData.r,e.userData.y,Math.sin(e.userData.a)*e.userData.r);
+    e.material.emissiveIntensity=0.6+Math.sin(t*0.004+e.userData.a)*0.4;});
+  for(let i=burstEmbers.length-1;i>=0;i--){const m=burstEmbers[i];const u=m.userData;u.life-=dt*0.7;u.vy-=dt*2.2;
+    m.position.x+=u.vx*dt;m.position.y+=u.vy*dt;m.position.z+=u.vz*dt;m.scale.setScalar(Math.max(0.01,u.life));
+    if(u.life<=0){turntable.remove(m);burstEmbers.splice(i,1);}}
+  braziers.forEach((f,i)=>{f.scale.y=1+Math.sin(t*0.012+i)*0.18;f.material.emissiveIntensity=0.9+Math.sin(t*0.02+i*2)*0.4;});
+  if(t>nextGust){nextGust=t+40000+Math.random()*50000;if(charInit){for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(0.035,6,6),smat(nightMode?0x7FD8E8:0xE8743B,{emissive:nightMode?0x7FD8E8:0xE8743B,emissiveIntensity:1}));m.position.set((Math.random()-0.5)*3,0.2,(Math.random()-0.5)*3);m.userData={vx:(Math.random()-0.5)*0.3,vy:0.6+Math.random()*0.8,vz:(Math.random()-0.5)*0.3,life:1.4};turntable.add(m);burstEmbers.push(m);}}}
+  renderer.render(scene,camera);
+}
+
+/* ============ BOOT ============ */
+(function(){const d=new Date();
+  document.getElementById("dateLabel").innerHTML=d.toLocaleDateString(undefined,{weekday:"long"}).toUpperCase()+"<br>"+d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+  buildQuoteOrder();renderToday();renderTodayQuote();renderWealth();renderPersonal();
+  if(GH&&GH.token)ghPull(true);
+})();
+</script>
+</body>
+</html>
